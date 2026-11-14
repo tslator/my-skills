@@ -1,13 +1,14 @@
 # SKILL.md Template
 
 Template for every skill in this repository. Copy the skeleton below into
-`<slug>/SKILL.md` and fill it in. Delete guidance comments (`> ...`) and any
-optional sections you do not need.
+`<subject>-skills/<slug>/SKILL.md` and fill it in. Delete guidance comments
+(`> ...`) and any optional sections you do not need.
 
 Conventions this template enforces:
 
-- **Slug**: kebab-case directory name with `python-` prefix, derived from the
-  taxonomy `Skill` column; drop a redundant leading "Python" word
+- **Slug**: kebab-case directory name prefixed with the subject (`python-`
+  inside `python-skills/`, `rust-` inside `rust-skills/`, …), derived from the
+  taxonomy `Skill` column; drop a redundant leading subject word
   (`Python language practices` → `python-language-practices`).
 - **Description formula** (drives skill selection — keep it exact):
   `Use when <trigger>. Covers <X, Y>. Not for <Z> (see <skill-slug>).`

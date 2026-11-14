@@ -21,7 +21,7 @@ Out (see sub-skills): all content detail — layout, tool choices, configs, test
    5. python-unit-testing
    6. python-ci-cd
    7. python-documentation
-   8. python-logging-observability (optional, by project type)
+   8. python-logging-and-observability (optional, by project type)
    Ordering rationale: quality, typing, and testing precede CI so the pipeline only references tools that exist locally and already pass.
 3. **Verify**: fresh clone → documented setup commands → lint, type-check, and tests pass → CI config validates against the installed tools.
 4. **Report** what was created and which optional skills were skipped.

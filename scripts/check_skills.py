@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Validate skill repositories: layout, frontmatter, cross-references, taxonomy.
+
+A subject area is any top-level `<subject>-skills/` folder containing a
+`taxonomy.csv`. For each area this checks:
+
+- every `<slug>/SKILL.md` exists, its frontmatter `name` equals the directory
+  name, and its slug carries the subject prefix;
+- the frontmatter `description` follows the formula
+  `Use when <trigger>. Covers <X, Y>. Not for <Z> (see <skill-slug>).`;
+- length is 60-120 lines (orchestrators are exempt, see ORCHESTRATORS);
+- every slug reference inside SKILL.md files and every `Depends-on` entry in
+  the taxonomy resolves to a slug in the same subject area;
+- taxonomy rows and skill directories are in sync (rows with Status "planned"
+  may not have a directory yet).
+
+Exit code 0 means all checks pass.
+"""
+
+import csv
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Orchestrator skills are intentionally short (they only sequence sub-skills)
+# and their descriptions summarize orchestration instead of the full formula.
+ORCHESTRATORS = {"python-new-project"}
+
+# Tokens that look like slugs but are not (library names, config keys).
+IGNORE_TOKENS = {"python-docx"}
+
+MIN_LINES, MAX_LINES = 60, 120
+
+
+def parse_frontmatter(text: str) -> dict | None:
+    m = re.match(r"\A---\n(.*?)\n---\n", text, re.DOTALL)
+    if not m:
+        return None
+    fields = {}
+    for line in m.group(1).splitlines():
+        if ":" in line:
+            key, _, value = line.partition(":")
+            fields[key.strip()] = value.strip()
+    return fields
+
+
+def check_area(area: Path, errors: list[str]) -> None:
+    subject = area.name[: -len("-skills")]
+    prefix = subject + "-"
+    taxonomy = area / "taxonomy.csv"
+    if not taxonomy.is_file():
+        errors.append(f"{area.name}: missing taxonomy.csv")
+        return
+
+    rows = list(csv.DictReader(taxonomy.open()))
+    csv_slugs = {r["Slug"] for r in rows}
+    dirs = {d.name for d in area.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()}
+
+    for slug in sorted(dirs - csv_slugs):
+        errors.append(f"{area.name}/{slug}: no row in taxonomy.csv")
+    for row in rows:
+        if row["Slug"] not in dirs and row["Status"].strip().lower() != "planned":
+            errors.append(
+                f"{area.name}: taxonomy row '{row['Slug']}' (status "
+                f"'{row['Status']}') has no skill directory"
+            )
+
+    slug_re = re.compile(rf"{re.escape(prefix)}[a-z0-9]+(?:-[a-z0-9]+)*")
+    for slug in sorted(dirs):
+        path = area / slug / "SKILL.md"
+        text = path.read_text()
+        lines = text.splitlines()
+
+        fm = parse_frontmatter(text)
+        if fm is None:
+            errors.append(f"{path.relative_to(ROOT)}: missing frontmatter")
+            continue
+        if fm.get("name") != slug:
+            errors.append(
+                f"{path.relative_to(ROOT)}: frontmatter name "
+                f"'{fm.get('name')}' != directory name"
+            )
+        if not slug.startswith(prefix):
+            errors.append(f"{path.relative_to(ROOT)}: slug lacks '{prefix}' prefix")
+
+        desc = fm.get("description", "")
+        fragments = ["Use when "]
+        if slug not in ORCHESTRATORS:
+            fragments += [". Covers ", ". Not for "]
+        for fragment in fragments:
+            if fragment not in f"{desc}.":
+                errors.append(
+                    f"{path.relative_to(ROOT)}: description missing '{fragment.strip()}' clause"
+                )
+
+        n = len(lines)
+        if slug not in ORCHESTRATORS and not MIN_LINES <= n <= MAX_LINES:
+            errors.append(f"{path.relative_to(ROOT)}: {n} lines, expected {MIN_LINES}-{MAX_LINES}")
+
+        for lineno, line in enumerate(lines, 1):
+            for m in slug_re.finditer(line):
+                ref = m.group()
+                if ref in IGNORE_TOKENS:
+                    continue
+                if m.start() > 0 and line[m.start() - 1] == ".":
+                    continue  # dotted token such as `.python-version`
+                if ref not in csv_slugs:
+                    errors.append(
+                        f"{path.relative_to(ROOT)}:{lineno}: unresolved reference '{ref}'"
+                    )
+
+    for row in rows:
+        deps = row.get("Depends-on", "").strip()
+        for dep in (d.strip() for d in deps.split(";")):
+            if dep and dep not in csv_slugs:
+                errors.append(
+                    f"{area.name}/taxonomy.csv: '{row['Slug']}' depends on "
+                    f"unknown slug '{dep}'"
+                )
+
+
+def main() -> int:
+    areas = sorted(
+        d for d in ROOT.iterdir()
+        if d.is_dir() and d.name.endswith("-skills")
+    )
+    if not areas:
+        print("no <subject>-skills/ areas found", file=sys.stderr)
+        return 1
+
+    errors: list[str] = []
+    for area in areas:
+        check_area(area, errors)
+
+    if errors:
+        print(f"FAIL: {len(errors)} problem(s)")
+        for e in errors:
+            print(f"  - {e}")
+        return 1
+    print(f"OK: {len(areas)} subject area(s) validated")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

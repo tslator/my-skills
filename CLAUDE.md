@@ -74,4 +74,4 @@ _Add a brief overview of your project architecture_
 
 ## Conventions & Patterns
 
-Skill authoring conventions (slug naming, description formula, SKILL.md template) are defined in `AGENTS.md` § Skill Authoring Conventions and `SKILL_TEMPLATE.md`. The skill inventory is `python-skills-taxonomy.csv`.
+Skill authoring conventions (slug naming, description formula, SKILL.md template) are defined in `AGENTS.md` § Skill Authoring Conventions and `SKILL_TEMPLATE.md`. Skills live under `<subject>-skills/<slug>/SKILL.md`; each subject area's inventory is `<subject>-skills/taxonomy.csv` (e.g. `python-skills/taxonomy.csv`).

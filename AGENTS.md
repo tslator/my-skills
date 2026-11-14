@@ -25,9 +25,9 @@ bd dolt push          # Push beads data to remote
 
 ## Skill Authoring Conventions
 
-All skills live in `<slug>/SKILL.md` and must be created from `SKILL_TEMPLATE.md`. The inventory of planned and existing skills is `python-skills-taxonomy.csv`.
+All skills live in `<subject>-skills/<slug>/SKILL.md` (one folder per subject area, e.g. `python-skills/`, `rust-skills/`, `learning-skills/`) and must be created from `SKILL_TEMPLATE.md`. Each subject area keeps its inventory of planned and existing skills in `<subject>-skills/taxonomy.csv` (e.g. `python-skills/taxonomy.csv`).
 
-- **Slug**: kebab-case directory name with `python-` prefix, derived from the taxonomy `Skill` column. Drop a redundant leading "Python" word (`Python language practices` → `python-language-practices`). The frontmatter `name` must equal the directory name.
+- **Slug**: kebab-case directory name prefixed with the subject (`python-` inside `python-skills/`, `rust-` inside `rust-skills/`, …), derived from the taxonomy `Skill` column. Drop a redundant leading subject word when building the rest of the slug (`Python language practices` → `python-language-practices`). The frontmatter `name` must equal the directory name.
 - **Description formula** (drives skill selection; every skill's frontmatter `description` must follow it):
   `Use when <trigger>. Covers <X, Y>. Not for <Z> (see <skill-slug>).`
   Every "Not for" clause names the skill that owns the excluded concern, so adjacent skills never double-trigger.
