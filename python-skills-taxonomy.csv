@@ -1,0 +1,43 @@
+﻿Classification,Skill,Brief description
+Project foundation,Project setup,"Establish project structure, Python version, and development environment."
+Project foundation,Dependency management,"Declare, install, update, and isolate project dependencies."
+Project foundation,Configuration management,Manage settings across environments using configuration files and environment variables.
+Project foundation,Packaging and distribution,Build and publish reusable packages and applications.
+Core development,Python language practices,"Apply idiomatic syntax, standard-library features, and common language conventions."
+Core development,Type annotations,Add and maintain type hints and static type checking.
+Core development,Code organization,"Structure modules, packages, imports, and public interfaces."
+Core development,Design patterns,Apply appropriate patterns for constructing and coordinating components.
+Core development,Error handling,"Design exceptions, validate failures, and recover where appropriate."
+Core development,Resource management,"Manage files, connections, and other resources safely with context managers."
+Core development,Performance optimization,Profile code and improve execution time and memory use.
+Testing and quality,Unit testing,Test individual functions and classes with isolated dependencies.
+Testing and quality,Integration testing,Test interactions among components and external services.
+Testing and quality,Test fixtures and mocking,Prepare test data and substitute dependencies in tests.
+Testing and quality,Code quality,"Apply formatting, linting, and automated quality checks."
+Testing and quality,Debugging,"Diagnose failures using tracebacks, debuggers, and targeted inspection."
+Data and persistence,Relational database access,Query and update relational databases using safe transaction practices.
+Data and persistence,ORM and migrations,Map Python objects to database records and manage schema changes.
+Data and persistence,NoSQL and caching,"Work with document, key-value, and cache stores."
+Data and persistence,Data serialization,"Read, write, and validate formats such as JSON, CSV, and XML."
+Data and persistence,File and object storage,Manage local files and objects stored in external services.
+Data and persistence,Data processing,"Transform, clean, and analyze structured datasets."
+Application interfaces,Web applications,"Build server-side web applications, routing, and request handling."
+Application interfaces,API development,"Design and implement HTTP APIs, validation, and error responses."
+Application interfaces,API integration,"Consume external APIs, including authentication, retries, and pagination."
+Application interfaces,Command-line applications,"Build command-line interfaces with arguments, help, and exit codes."
+Application interfaces,Desktop applications,Build graphical desktop interfaces and connect them to application logic.
+Application interfaces,Real-time communication,Implement bidirectional or streaming application communication.
+Execution and integration,Async programming,Use asynchronous I/O to handle concurrent operations.
+Execution and integration,Parallel processing,Use threads or processes appropriately for concurrent workloads.
+Execution and integration,Background jobs,"Implement queued, scheduled, or long-running application tasks."
+Execution and integration,Messaging and events,Produce and consume messages and handle event-driven processing.
+Execution and integration,System automation,Automate operating-system tasks and invoke external processes safely.
+Specialized applications,Web scraping,Extract and process web content responsibly.
+Specialized applications,Scientific computing,Implement numerical algorithms and scientific workflows.
+Specialized applications,Machine learning integration,"Prepare data, use models, and integrate inference into applications."
+Specialized applications,Document processing,Generate or extract content from documents and reports.
+Operations and security,Logging and observability,"Add useful logs, metrics, and diagnostics to applications."
+Operations and security,Application security,"Handle secrets, input validation, authentication, and common vulnerabilities."
+Operations and security,Deployment,Prepare applications for deployment and runtime environments.
+Operations and security,CI/CD,"Automate builds, tests, quality checks, and releases."
+Operations and security,Documentation,"Write maintainable usage, API, and developer documentation."
