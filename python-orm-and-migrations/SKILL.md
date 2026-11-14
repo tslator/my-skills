@@ -1,13 +1,23 @@
 ---
 name: python-orm-and-migrations
-description: Use when mapping Python objects to database records and managing schema changes. Covers SQLAlchemy patterns, session lifecycle, Alembic migrations, N+1 avoidance. Not for raw SQL and transaction design (see python-relational-database-access), pooling configuration (see python-relational-database-access).
+description: Use when mapping Python objects to database records and managing schema changes. Covers SQLAlchemy vs SQLModel selection, SQLAlchemy patterns, session lifecycle, Alembic migrations, N+1 avoidance. Not for raw SQL and transaction design (see python-relational-database-access), pooling configuration (see python-relational-database-access).
 ---
 
 # Python ORM and Migrations
 
 ## Scope
-In: SQLAlchemy 2.0 ORM modeling, session lifecycle, eager loading and N+1 avoidance, Alembic migration workflow.
+In: SQLModel-vs-SQLAlchemy selection, SQLAlchemy 2.0 ORM modeling, session lifecycle, eager loading and N+1 avoidance, Alembic migration workflow.
 Out (see other skills): raw SQL, transaction/isolation design, pooling → python-relational-database-access; disposable test databases → python-integration-testing; where the DB URL comes from → python-configuration-management.
+
+## Choosing SQLModel vs SQLAlchemy
+| Situation | Choice |
+|---|---|
+| FastAPI-first stack; Pydantic-style ergonomics, request/response models double as tables | SQLModel |
+| Small-to-medium CRUD apps served by one model class | SQLModel |
+| Complex mappings (inheritance, composite/secondary relationships) | SQLAlchemy 2.0 direct |
+| Performance tuning (loader strategies, query shaping) or large codebases needing strict API-schema/persistence separation | SQLAlchemy 2.0 direct |
+
+Interop: SQLModel is built on SQLAlchemy Core/ORM — Alembic autogenerate still works with `SQLModel.metadata` as `target_metadata`, and this skill's session/unit-of-work rules apply unchanged.
 
 ## Workflow
 1. **Use SQLAlchemy 2.0 style**: `DeclarativeBase`, `Mapped[...]` / `mapped_column()` typed mappings, `select()` statements. No legacy `Query` API in new code. Keep the ORM for CRUD-shaped domain work; drop to SQL for reporting (see python-relational-database-access).
@@ -55,9 +65,13 @@ Alembic `env.py` reads the URL from the settings object (see python-configuratio
 - No implicit lazy loads on request paths — `lazy="raise"` is the default policy for collections.
 - No destructive step (drop/rename) in the same release as the code change that stops using the old shape.
 - Merged migrations are immutable; fixes go forward.
+- Pick one ORM per codebase: never mix SQLModel and plain SQLAlchemy models.
+- Pin SQLModel >=0.2 so SQLAlchemy 2.0 style applies.
+- SQLModel tables may drop down to SQLAlchemy constructs as an escape hatch; that is the sanctioned bridge, not model mixing.
 
 ## Done when
 - All new/changed models use typed `Mapped[]` mappings; `alembic check` is clean.
 - Fresh-DB upgrade → downgrade → upgrade cycle passes; downgrades are tested or documented non-reversible.
 - Integration tests pass with `lazy="raise"` active — no N+1 paths remain in exercised flows.
 - Each migration is single-purpose, named, and reviewed.
+- The ORM choice (SQLModel vs SQLAlchemy 2.0 direct) is recorded and the codebase uses exactly one model style.
