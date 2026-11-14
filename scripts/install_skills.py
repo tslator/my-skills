@@ -1,27 +1,23 @@
 #!/usr/bin/env python3
-"""Install skill folders into a global or project OpenCode skills root.
+"""Install skill folders into a global or project skills root of a consumer tool.
 
-Location resolution (must match real OpenCode V2 behavior):
-
-- global skills root: `--home <dir>` wins (root becomes
-  `<dir>/.config/opencode/skills`), else `$XDG_CONFIG_HOME/opencode/skills`
-  when XDG_CONFIG_HOME is set and absolute, else `$HOME/.config/opencode/skills`;
-- project root: `--project <dir>` wins, else the current working directory;
-  the project skills root is `<project-root>/.opencode/skills`;
-- lockfile: always `<install-root>/../.skills-installer.lock.json` (e.g.
-  `<project>/.opencode/.skills-installer.lock.json`), derived from the
-  resolved install root, never hardcoded to `~`.
+Location layout is owned by the selected --target (default: opencode, see
+scripts/targets/): the target resolves the install root from --global/--home
+or --project/cwd, defines the lockfile location, and performs the copy.
+Nothing OpenCode-specific belongs in this file.
 
 Commands:
 
-- `install <slug>... [--subject X | --all] [--with-deps] [--global]
-  [--force] [--dry-run]` - copy `<subject>-skills/<slug>/` directories
-  (verbatim, directory form) into the install root. Pre-flight runs
-  check_skills.py and refuses on failure. `--with-deps` adds the transitive
-  closure over taxonomy `Depends-on` plus `see <slug>` description refs.
-  Targets not recorded in the lockfile are foreign: abort with a conflict
-  list unless `--force` overwrites and adopts them.
-- `list [--subject X]` - catalog view from taxonomy.csv.
+- `install <slug>... [--subject X | --group "<Classification>" | --all]
+  [--with-deps] [--global] [--force] [--dry-run]` - copy skill directories
+  (verbatim, directory form) into the install root. Selection is by slug(s),
+  one whole subject area, one taxonomy Classification group, or everything.
+  Pre-flight runs check_skills.py and refuses on failure. `--with-deps` adds
+  the transitive closure over taxonomy `Depends-on` plus `see <slug>`
+  description refs. Targets not recorded in the lockfile are foreign: abort
+  with a conflict list unless `--force` overwrites and adopts them.
+- `list [--subject X]` - catalog view from taxonomy.csv with per-skill
+  install status against the resolved install root.
 - `status` - per lockfile entry: missing / drifted / outdated / up-to-date.
 - `update [--force] [--dry-run]` - re-copy outdated skills; drifted skills
   abort the update unless `--force` re-copies them too.
@@ -46,36 +42,20 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from targets import get_target, target_names  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-LOCKFILE_NAME = ".skills-installer.lock.json"
 
 
-def resolve_global_root(home: str | None) -> Path:
-    """Resolve the global skills root the way OpenCode V2 does."""
-    if home:
-        return Path(home).expanduser().resolve() / ".config" / "opencode" / "skills"
-    xdg = os.environ.get("XDG_CONFIG_HOME", "")
-    if xdg and Path(xdg).is_absolute():
-        return Path(xdg).resolve() / "opencode" / "skills"
-    return Path.home() / ".config" / "opencode" / "skills"
-
-
-def resolve_project_root(project: str | None) -> Path:
-    return Path(project).expanduser().resolve() if project else Path.cwd().resolve()
-
-
-def resolve_install_root(args) -> Path:
-    if getattr(args, "use_global", None):
-        return resolve_global_root(args.home)
-    return resolve_project_root(args.project) / ".opencode" / "skills"
-
-
-def lockfile_for(install_root: Path) -> Path:
-    return install_root.parent / LOCKFILE_NAME
+def resolve_install_root(args, target) -> Path:
+    scope = "global" if args.use_global else "project"
+    return target.resolve_location(scope, args.home, args.project,
+                                   os.getcwd(), os.environ)
 
 
 def add_location_args(parser: argparse.ArgumentParser, top: bool) -> None:
-    """Location flags, accepted at top level and inside subcommands.
+    """Location/target flags, accepted at top level and inside subcommands.
 
     Subparser copies use SUPPRESS so an omitted flag keeps the top-level
     value instead of clobbering it with None.
@@ -87,6 +67,9 @@ def add_location_args(parser: argparse.ArgumentParser, top: bool) -> None:
                         help="consumer project root (default: cwd)")
     parser.add_argument("--global", dest="use_global", action="store_true",
                         default=d, help="install into the global skills root")
+    parser.add_argument("--target", metavar="NAME", default=d,
+                        choices=target_names(),
+                        help="install target (default: opencode)")
 
 
 def load_catalog() -> dict[str, dict[str, dict]]:
@@ -109,9 +92,15 @@ def flatten(catalog) -> dict[str, tuple[str, dict]]:
 
 
 def dependency_closure(seeds: list[str], flat) -> tuple[list[str], dict[str, str]]:
-    """BFS closure over Depends-on and `see <slug>` refs; (plan, added reasons)."""
+    """BFS closure over Depends-on and `see <slug>` refs.
+
+    Returns (plan, added) where added maps each added slug to a report
+    string with its reason and parent chain, e.g.
+    `dep of python-new-project <- python-debugging`.
+    """
     plan = list(seeds)
-    added: dict[str, str] = {}
+    parent: dict[str, str] = {}
+    reason: dict[str, str] = {}
     queue = list(seeds)
     while queue:
         slug = queue.pop(0)
@@ -120,11 +109,18 @@ def dependency_closure(seeds: list[str], flat) -> tuple[list[str], dict[str, str
         deps = [d.strip() for d in row.get("Depends-on", "").split(";") if d.strip()]
         sees = re.findall(r"see ([a-z0-9-]+)", row.get("Brief description", ""))
         for dep in deps + [s for s in sees if s not in deps]:
-            reason = "dep of" if dep in deps else "see-ref in"
             if dep in area_slugs and dep not in plan:
-                added[dep] = f"{reason} {slug}"
+                reason[dep] = "dep of" if dep in deps else "see-ref in"
+                parent[dep] = slug
                 plan.append(dep)
                 queue.append(dep)
+    added = {}
+    for dep in reason:
+        chain, cur = [], dep
+        while cur in parent:
+            cur = parent[cur]
+            chain.append(cur)
+        added[dep] = f"{reason[dep]} " + " <- ".join(chain)
     return plan, added
 
 
@@ -136,10 +132,6 @@ def hash_tree(directory: Path) -> dict[str, str]:
     """sha256 of every file under a directory, keyed by relative posix path."""
     return {p.relative_to(directory).as_posix(): sha256_file(p)
             for p in sorted(directory.rglob("*")) if p.is_file()}
-
-
-def now_utc() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def load_lockfile(path: Path) -> dict:
@@ -179,35 +171,60 @@ def classify(lock: dict, install_root: Path) -> dict[str, tuple[str, str]]:
     return report
 
 
-def cmd_list(args, catalog) -> int:
+def select_slugs(args, flat, catalog) -> list[str] | None:
+    """Resolve install selection to seed slugs, or None after printing an error."""
+    if args.all_skills:
+        return sorted(flat)
+    if args.subject:
+        if args.subject not in catalog:
+            print(f"unknown subject '{args.subject}': no "
+                  f"{args.subject}-skills/taxonomy.csv", file=sys.stderr)
+            return None
+        return sorted(catalog[args.subject])
+    if args.group:
+        want = args.group.strip().casefold()
+        seeds = sorted(slug for slug, (_, row) in flat.items()
+                       if row.get("Classification", "").strip().casefold() == want)
+        if not seeds:
+            groups = sorted({row.get("Classification", "").strip()
+                             for _, row in flat.values()
+                             if row.get("Classification", "").strip()})
+            print(f"unknown group '{args.group}'; available groups: "
+                  + ", ".join(groups), file=sys.stderr)
+            return None
+        return seeds
+    if args.slugs:
+        unknown = [s for s in args.slugs if s not in flat]
+        if unknown:
+            print(f"unknown slug(s): {', '.join(unknown)}", file=sys.stderr)
+            return None
+        return list(args.slugs)
+    print("nothing selected: give slug(s), --subject X, --group X, or --all",
+          file=sys.stderr)
+    return None
+
+
+def cmd_list(args, catalog, target) -> int:
     subjects = [args.subject] if args.subject else sorted(catalog)
     for subject in subjects:
         if subject not in catalog:
             print(f"unknown subject '{subject}': no {subject}-skills/taxonomy.csv",
                   file=sys.stderr)
             return 1
+    install_root = resolve_install_root(args, target)
+    lock = load_lockfile(target.lockfile_path(install_root))
+    report = classify(lock, install_root)
+    for subject in subjects:
         for slug, row in sorted(catalog[subject].items()):
-            print(f"{slug}\t{row['Status'].strip()}\t{row['Skill'].strip()}")
+            status = report.get(slug, ("not installed", ""))[0]
+            print(f"{slug}\t{status}\t{row['Status'].strip()}"
+                  f"\t{row['Skill'].strip()}")
     return 0
 
 
-def cmd_install(args, flat, catalog) -> int:
-    if args.all_skills:
-        seeds = sorted(flat)
-    elif args.subject:
-        if args.subject not in catalog:
-            print(f"unknown subject '{args.subject}': no "
-                  f"{args.subject}-skills/taxonomy.csv", file=sys.stderr)
-            return 1
-        seeds = sorted(catalog[args.subject])
-    elif args.slugs:
-        unknown = [s for s in args.slugs if s not in flat]
-        if unknown:
-            print(f"unknown slug(s): {', '.join(unknown)}", file=sys.stderr)
-            return 1
-        seeds = list(args.slugs)
-    else:
-        print("nothing selected: give slug(s), --subject X, or --all", file=sys.stderr)
+def cmd_install(args, flat, catalog, target) -> int:
+    seeds = select_slugs(args, flat, catalog)
+    if seeds is None:
         return 1
 
     pre = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_skills.py")],
@@ -221,8 +238,8 @@ def cmd_install(args, flat, catalog) -> int:
     plan, added = (dependency_closure(seeds, flat) if args.with_deps
                    else (list(seeds), {}))
 
-    install_root = resolve_install_root(args)
-    lockfile_path = lockfile_for(install_root)
+    install_root = resolve_install_root(args, target)
+    lockfile_path = target.lockfile_path(install_root)
     lock = load_lockfile(lockfile_path)
 
     existing = {d.name for d in install_root.iterdir() if d.is_dir()
@@ -237,8 +254,8 @@ def cmd_install(args, flat, catalog) -> int:
         return 1
 
     tag = "[dry-run] " if args.dry_run else ""
-    for slug, reason in added.items():
-        print(f"+ {slug} ({reason})")
+    for slug, why in added.items():
+        print(f"+ {slug} ({why})")
 
     drafts = 0
     for slug in plan:
@@ -249,8 +266,9 @@ def cmd_install(args, flat, catalog) -> int:
             drafts += 1
         verb = "would copy" if args.dry_run else ("adopt+copy" if slug in conflicts else "copy")
         print(f"{tag}{verb}: {src.relative_to(ROOT)}/ -> {dst}")
+        target.permission_hook("install", slug, {"source": str(src), "dest": str(dst)})
         if not args.dry_run:
-            shutil.copytree(src, dst, dirs_exist_ok=True)
+            target.copy_skill(src, dst)
             lock[slug] = {"source": f"{subject}-skills/{slug}",
                           "files": hash_tree(dst), "installed_at": now_utc()}
 
@@ -271,9 +289,9 @@ def cmd_install(args, flat, catalog) -> int:
     return 0
 
 
-def cmd_status(args) -> int:
-    install_root = resolve_install_root(args)
-    lock = load_lockfile(lockfile_for(install_root))
+def cmd_status(args, target) -> int:
+    install_root = resolve_install_root(args, target)
+    lock = load_lockfile(target.lockfile_path(install_root))
     if not lock:
         print("no installer-managed skills")
         return 0
@@ -283,9 +301,9 @@ def cmd_status(args) -> int:
     return 0 if all(s == "up-to-date" for s, _ in report.values()) else 1
 
 
-def cmd_update(args) -> int:
-    install_root = resolve_install_root(args)
-    lockfile_path = lockfile_for(install_root)
+def cmd_update(args, target) -> int:
+    install_root = resolve_install_root(args, target)
+    lockfile_path = target.lockfile_path(install_root)
     lock = load_lockfile(lockfile_path)
     if not lock:
         print("no installer-managed skills")
@@ -304,24 +322,25 @@ def cmd_update(args) -> int:
         return 1
 
     tag = "[dry-run] " if args.dry_run else ""
-    targets = outdated + missing
+    targets_ = outdated + missing
     if args.force:
-        targets += [s for s in drifted if lock[s].get("source", "adopted") != "adopted"]
+        targets_ += [s for s in drifted if lock[s].get("source", "adopted") != "adopted"]
     for s in drifted:
         if lock[s].get("source", "adopted") == "adopted":
             print(f"note: {s} is adopted-foreign and drifted; cannot re-copy "
                   "from source", file=sys.stderr)
 
-    if not targets:
+    if not targets_:
         print("all installer-managed skills up to date")
         return 0
-    for slug in targets:
+    for slug in targets_:
         src = ROOT / lock[slug]["source"]
         dst = install_root / slug
         print(f"{tag}update ({report[slug][0]}): {src.relative_to(ROOT)}/ -> {dst}")
+        target.permission_hook("update", slug, {"source": str(src), "dest": str(dst)})
         if not args.dry_run:
             shutil.rmtree(dst, ignore_errors=True)
-            shutil.copytree(src, dst)
+            target.copy_skill(src, dst)
             lock[slug] = {"source": lock[slug]["source"],
                           "files": hash_tree(dst), "installed_at": now_utc()}
     if not args.dry_run:
@@ -330,9 +349,9 @@ def cmd_update(args) -> int:
     return 0
 
 
-def cmd_uninstall(args) -> int:
-    install_root = resolve_install_root(args)
-    lockfile_path = lockfile_for(install_root)
+def cmd_uninstall(args, target) -> int:
+    install_root = resolve_install_root(args, target)
+    lockfile_path = target.lockfile_path(install_root)
     lock = load_lockfile(lockfile_path)
     slugs = sorted(lock) if args.all_skills else list(args.slugs)
     if not slugs:
@@ -345,6 +364,7 @@ def cmd_uninstall(args) -> int:
         return 1
     for slug in slugs:
         dst = install_root / slug
+        target.permission_hook("uninstall", slug, {"dest": str(dst)})
         if dst.is_dir():
             shutil.rmtree(dst)
             print(f"removed: {dst}")
@@ -354,6 +374,10 @@ def cmd_uninstall(args) -> int:
     save_lockfile(lockfile_path, lock)
     print(f"lockfile: {lockfile_path}")
     return 0
+
+
+def now_utc() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 def main() -> int:
@@ -367,6 +391,8 @@ def main() -> int:
     p_install.add_argument("slugs", nargs="*", metavar="SLUG")
     p_install.add_argument("--subject", metavar="NAME",
                            help="install every skill of <NAME>-skills/")
+    p_install.add_argument("--group", metavar="CLASSIFICATION",
+                           help="install every skill with this taxonomy Classification")
     p_install.add_argument("--all", dest="all_skills", action="store_true",
                            help="install every skill of every subject area")
     p_install.add_argument("--with-deps", action="store_true",
@@ -400,27 +426,34 @@ def main() -> int:
 
     args = parser.parse_args()
 
+    try:
+        target = get_target(args.target or "opencode")
+    except KeyError:
+        print(f"unknown target '{args.target}'; available targets: "
+              f"{', '.join(target_names())}", file=sys.stderr)
+        return 2
+
     if args.resolve_paths:
-        global_root = resolve_global_root(args.home)
-        project_root = resolve_project_root(args.project)
-        install_root = resolve_install_root(args)
+        global_root = target.resolve_location("global", args.home, args.project,
+                                              os.getcwd(), os.environ)
+        install_root = resolve_install_root(args, target)
         print(f"global root: {global_root}")
-        print(f"project root: {project_root}")
+        print(f"project root: {target.project_base(args.project, os.getcwd())}")
         print(f"install root: {install_root}")
-        print(f"lockfile: {lockfile_for(install_root)}")
+        print(f"lockfile: {target.lockfile_path(install_root)}")
         return 0
 
     catalog = load_catalog()
     if args.command == "install":
-        return cmd_install(args, flatten(catalog), catalog)
+        return cmd_install(args, flatten(catalog), catalog, target)
     if args.command == "list":
-        return cmd_list(args, catalog)
+        return cmd_list(args, catalog, target)
     if args.command == "status":
-        return cmd_status(args)
+        return cmd_status(args, target)
     if args.command == "update":
-        return cmd_update(args)
+        return cmd_update(args, target)
     if args.command == "uninstall":
-        return cmd_uninstall(args)
+        return cmd_uninstall(args, target)
 
     parser.print_help()
     return 1
