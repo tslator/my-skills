@@ -23,6 +23,17 @@ bd close <id>         # Complete work
 bd dolt push          # Push beads data to remote
 ```
 
+## Skill Authoring Conventions
+
+All skills live in `<slug>/SKILL.md` and must be created from `SKILL_TEMPLATE.md`. The inventory of planned and existing skills is `python-skills-taxonomy.csv`.
+
+- **Slug**: kebab-case directory name with `python-` prefix, derived from the taxonomy `Skill` column. Drop a redundant leading "Python" word (`Python language practices` → `python-language-practices`). The frontmatter `name` must equal the directory name.
+- **Description formula** (drives skill selection; every skill's frontmatter `description` must follow it):
+  `Use when <trigger>. Covers <X, Y>. Not for <Z> (see <skill-slug>).`
+  Every "Not for" clause names the skill that owns the excluded concern, so adjacent skills never double-trigger.
+- **Cross-references**: always by slug, never by prose.
+- **Length**: 60–120 lines per skill; split (and link both ways) before exceeding.
+
 ## Non-Interactive Shell Commands
 
 **ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
