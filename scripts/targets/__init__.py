@@ -39,6 +39,10 @@ class Target:
                         context: dict | None = None) -> None:
         """Tool-specific permission step for install/update/uninstall."""
 
+    def agents_dir(self, install_root: Path) -> Path:
+        """Directory for agent markdown files beside this install root."""
+        raise NotImplementedError
+
     def find_config(self, project_base: Path) -> Path | None:
         """Existing consumer config file in the project, if any."""
         raise NotImplementedError

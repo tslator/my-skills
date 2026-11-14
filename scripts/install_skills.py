@@ -35,6 +35,11 @@ Commands:
   permission rules ({action: skill, resource: <slug>, effect: ask|deny})
   for installed skills whose taxonomy Status is draft, using the same
   JSONC-preserving merge. Idempotent; foreign rules untouched.
+- `install --agent` - additionally generate one `<subject>-mentor.md`
+  agent file per installed subject area (mode primary, skill permissions
+  scoped to the installed slugs). Drift-protected via the lockfile
+  agents section; user-edited or foreign files are skipped without
+  --force.
 - `--resolve-paths` (top-level) - print resolved paths and exit 0.
 
 Installer-managed means recorded in the lockfile as
@@ -161,6 +166,8 @@ def classify(lock: dict, install_root: Path) -> dict[str, tuple[str, str]]:
     """slug -> (status, detail); precedence missing > drifted > outdated."""
     report = {}
     for slug, entry in sorted(lock.items()):
+        if "files" not in entry:  # non-slug section (e.g. "agents")
+            continue
         dst = install_root / slug
         if not dst.is_dir():
             report[slug] = ("missing", "installed directory is gone")
@@ -234,6 +241,77 @@ def cmd_list(args, catalog, target) -> int:
     return 0
 
 
+MENTOR_BODY = """You are the {title} mentor. When the user asks about {subject} \
+topics, find the matching installed skill and load it before answering, and say
+which skill you used. If no skill matches, answer from general knowledge and
+name the closest skill area. Suggest installing missing skills with the
+skills installer when a topic has no matching skill.
+"""
+
+
+def mentor_agent_text(subject: str, slugs: list[str]) -> str:
+    """Deterministic agent markdown with skill rules scoped to slugs."""
+    lines = [
+        "---",
+        f'description: "{subject.title()} mentor: routes questions to the '
+        f'installed {subject}-* skills"',
+        "mode: primary",
+        "permissions:",
+        "  - action: skill",
+        '    resource: "*"',
+        "    effect: deny",
+    ]
+    for slug in sorted(slugs):
+        lines += ["  - action: skill", f"    resource: {slug}",
+                  "    effect: allow"]
+    lines += ["---", "", MENTOR_BODY.format(subject=subject,
+                                            title=subject.title())]
+    return "\n".join(lines)
+
+
+def generate_agents(agents_dir: Path, lock: dict, flat, force: bool,
+                    dry_run: bool) -> int:
+    """Write one mentor agent file per installed subject; drift-protected.
+
+    Lockfile "agents" section maps filename -> {sha256, generated_at}; an
+    on-disk file whose hash differs from the stored one was user-edited and
+    is skipped without --force (same for files with no stored hash).
+    """
+    subjects = sorted({flat[s][0] for s in lock if s in flat})
+    if not subjects:
+        print("no installer-managed skills; no agent files generated")
+        return 0
+    agents = lock.setdefault("agents", {})
+    rc = 0
+    for subject in subjects:
+        slugs = sorted(s for s in lock if s in flat and flat[s][0] == subject)
+        fname = f"{subject}-mentor.md"
+        path = agents_dir / fname
+        content = mentor_agent_text(subject, slugs)
+        stored = agents.get(fname, {}).get("sha256")
+        if path.is_file():
+            on_disk = hashlib.sha256(path.read_bytes()).hexdigest()
+            if stored is None and not force:
+                print(f"FAIL: {path} exists but is not installer-generated; "
+                      "refusing to overwrite (use --force)", file=sys.stderr)
+                rc = 1
+                continue
+            if stored is not None and on_disk != stored and not force:
+                print(f"warning: {path} was edited locally; skipping "
+                      "(use --force to overwrite)", file=sys.stderr)
+                rc = 1
+                continue
+        if dry_run:
+            print(f"[dry-run] would write agent: {path}")
+            continue
+        agents_dir.mkdir(parents=True, exist_ok=True)
+        path.write_text(content)
+        agents[fname] = {"sha256": hashlib.sha256(
+            content.encode()).hexdigest(), "generated_at": now_utc()}
+        print(f"agent: {path} ({len(slugs)} skill(s) scoped)")
+    return rc
+
+
 def cmd_install(args, flat, catalog, target) -> int:
     seeds = select_slugs(args, flat, catalog)
     if seeds is None:
@@ -292,13 +370,18 @@ def cmd_install(args, flat, catalog, target) -> int:
                            "installed_at": now_utc()}
                 print(f"adopt: {install_root / c} (foreign, recorded in lockfile)")
 
+    agent_rc = 0
+    if args.agent:
+        agent_rc = generate_agents(target.agents_dir(install_root), lock,
+                                   flat, args.force, args.dry_run)
+
     if not args.dry_run:
         save_lockfile(lockfile_path, lock)
         print(f"lockfile: {lockfile_path}")
 
     if drafts:
         print(f"warning: installed {drafts} draft skill(s)")
-    return 0
+    return agent_rc
 
 
 def cmd_status(args, target) -> int:
@@ -867,7 +950,8 @@ def cmd_uninstall(args, target) -> int:
     install_root = resolve_install_root(args, target)
     lockfile_path = target.lockfile_path(install_root)
     lock = load_lockfile(lockfile_path)
-    slugs = sorted(lock) if args.all_skills else list(args.slugs)
+    slugs = (sorted(k for k in lock if k != "agents") if args.all_skills
+             else list(args.slugs))
     if not slugs:
         print("nothing selected: give slug(s) or --all", file=sys.stderr)
         return 1
@@ -907,6 +991,9 @@ def main() -> int:
                            help="install every skill of <NAME>-skills/")
     p_install.add_argument("--group", metavar="CLASSIFICATION",
                            help="install every skill with this taxonomy Classification")
+    p_install.add_argument("--agent", action="store_true",
+                           help="generate/update <subject>-mentor.md agent files "
+                                "with skill permissions scoped to installed slugs")
     p_install.add_argument("--all", dest="all_skills", action="store_true",
                            help="install every skill of every subject area")
     p_install.add_argument("--with-deps", action="store_true",

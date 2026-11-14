@@ -34,6 +34,12 @@ class OpenCodeTarget(Target):
     def lockfile_path(self, install_root: Path) -> Path:
         return install_root.parent / self.LOCKFILE_NAME
 
+    AGENTS_DIR = "agents"
+
+    def agents_dir(self, install_root: Path) -> Path:
+        """V2 agent files: .opencode/agents/ (project) or <config>/agents/."""
+        return install_root.parent / self.AGENTS_DIR
+
     def copy_skill(self, src_dir: Path, dst_dir: Path) -> None:
         shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True)
 
