@@ -40,3 +40,15 @@ class OpenCodeTarget(Target):
     def permission_hook(self, action: str, slug: str,
                         context: dict | None = None) -> None:
         """OpenCode needs no extra permissions; phase 4c will use this hook."""
+
+    CONFIG_NAMES = ("opencode.jsonc", "opencode.json")
+
+    def find_config(self, project_base: Path) -> Path | None:
+        for name in self.CONFIG_NAMES:
+            path = project_base / name
+            if path.is_file():
+                return path
+        return None
+
+    def new_config_path(self, project_base: Path) -> Path:
+        return project_base / "opencode.json"

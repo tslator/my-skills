@@ -39,6 +39,14 @@ class Target:
                         context: dict | None = None) -> None:
         """Tool-specific permission step for install/update/uninstall."""
 
+    def find_config(self, project_base: Path) -> Path | None:
+        """Existing consumer config file in the project, if any."""
+        raise NotImplementedError
+
+    def new_config_path(self, project_base: Path) -> Path:
+        """Where to create a config file when the project has none."""
+        raise NotImplementedError
+
 
 _REGISTRY: dict[str, type] = {}
 

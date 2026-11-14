@@ -27,6 +27,10 @@ Commands:
   catalog (index.json + <name>/<file> trees) for hosting; version numbers
   are content hashes so consumer caches refresh on change. Generation
   only - hosting the directory is the user's responsibility.
+- `enable [--project DIR] / disable [--project DIR]` - zero-copy mode:
+  merge (or remove) this checkout's `<subject>-skills/` paths into the
+  project's skills config array, preserving comments and formatting of
+  everything else. Idempotent; foreign entries are never touched.
 - `--resolve-paths` (top-level) - print resolved paths and exit 0.
 
 Installer-managed means recorded in the lockfile as
@@ -366,6 +370,329 @@ def catalog_skill_files(src: Path) -> dict[str, str]:
     return files
 
 
+def _skip_ignorable(text: str, i: int) -> int:
+    """Index of the next non-whitespace, non-comment char at or after i."""
+    n = len(text)
+    while i < n:
+        if text[i].isspace():
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j + 1
+        elif text.startswith("/*", i):
+            j = text.find("*/", i)
+            i = n if j < 0 else j + 2
+        else:
+            break
+    return i
+
+
+def _match_close(text: str, i: int) -> int:
+    """Index just past the bracket opened at i, skipping strings/comments."""
+    depth = 0
+    in_str = esc = False
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j + 1
+            continue
+        elif text.startswith("/*", i):
+            j = text.find("*/", i)
+            i = n if j < 0 else j + 2
+            continue
+        elif c in "[{":
+            depth += 1
+        elif c in "]}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    raise ValueError("unbalanced brackets in config")
+
+
+def _member_spans(text: str, open_i: int, close_end: int) -> list[tuple[int, int]]:
+    """Trimmed (start, end) spans of top-level members of an array or object."""
+    spans: list[tuple[int, int]] = []
+    start = None
+    depth = 0
+    in_str = esc = False
+    i = open_i + 1
+    n = close_end - 1
+    while i < n:
+        c = text[i]
+        if start is None and not in_str:
+            if c.isspace() or text.startswith("//", i) or text.startswith("/*", i):
+                i = _skip_ignorable(text, i)
+                continue
+            start = i
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif c in "[{":
+            depth += 1
+        elif c in "]}":
+            depth -= 1
+        elif c == "," and depth == 0:
+            end = start
+            while i > end and text[i - 1].isspace():
+                i -= 1
+            if i > start:
+                spans.append((start, i))
+            start = None
+        i += 1
+    if start is not None:
+        end = n
+        while end > start and text[end - 1].isspace():
+            end -= 1
+        if end > start:
+            spans.append((start, end))
+    return spans
+
+
+def _find_key_value(text: str, key: str) -> int | None:
+    """Value start index for a top-level object key, or None."""
+    depth = 0
+    in_str = esc = False
+    n = len(text)
+    needle = f'"{key}"'
+    i = 0
+    while i < n:
+        c = text[i]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            i += 1
+            continue
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j + 1
+            continue
+        if text.startswith("/*", i):
+            j = text.find("*/", i)
+            i = n if j < 0 else j + 2
+            continue
+        if c == '"':
+            if depth == 1 and text.startswith(needle, i):
+                j = _skip_ignorable(text, i + len(needle))
+                if j < n and text[j] == ":":
+                    return _skip_ignorable(text, j + 1)
+            in_str = True
+            i += 1
+            continue
+        if c in "[{":
+            depth += 1
+        elif c in "]}":
+            depth -= 1
+        i += 1
+    return None
+
+
+def _indent_of(text: str, pos: int) -> str:
+    line_start = text.rfind("\n", 0, pos) + 1
+    prefix = text[line_start:pos]
+    return prefix if prefix.strip() == "" else ""
+
+
+def _insert_after_last(text: str, open_i: int, close_end: int,
+                       entry: str) -> str:
+    """Insert `, entry` after the last member of the container, or as first."""
+    members = _member_spans(text, open_i, close_end)
+    if not members:
+        return text[:open_i + 1] + " " + entry + " " + text[close_end - 1:]
+    last_start, last_end = members[-1]
+    if "\n" in text[open_i + 1:close_end - 1]:
+        ins = ",\n" + _indent_of(text, last_start) + entry
+    else:
+        ins = ", " + entry
+    return text[:last_end] + ins + text[last_end:]
+
+
+def strip_jsonc_comments(text: str) -> str:
+    """Remove // and /* */ comments that are outside strings."""
+    out = []
+    in_str = esc = False
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            i += 1
+            continue
+        if text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j + 1
+            continue
+        if text.startswith("/*", i):
+            j = text.find("*/", i)
+            i = n if j < 0 else j + 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
+def write_valid_jsonc(path: Path, new_text: str, original: str | None) -> bool:
+    """Write only if the result parses as JSONC; restore original on failure."""
+    try:
+        parsed = json.loads(strip_jsonc_comments(new_text))
+        if not isinstance(parsed, dict):
+            raise ValueError("config root is not an object")
+    except (ValueError, json.JSONDecodeError) as ex:
+        print(f"FAIL: edit of {path} produced invalid JSON ({ex}); "
+              "leaving file unchanged", file=sys.stderr)
+        if original is not None:
+            path.write_text(original)
+        return False
+    path.write_text(new_text)
+    return True
+
+
+def jsonc_array_add(text: str, key: str, values: list[str]):
+    """Add string values to a top-level array member; (text, added)."""
+    want = {json.dumps(v) for v in values}
+    v = _find_key_value(text, key)
+    if v is not None and v < len(text) and text[v] == "[":
+        close_end = _match_close(text, v)
+        present = {text[s:e] for s, e in _member_spans(text, v, close_end)}
+        missing = [val for val in values if json.dumps(val) not in present]
+        if not missing:
+            return text, []
+        for val in missing:
+            text = _insert_after_last(text, v, _match_close(text, v),
+                                      json.dumps(val))
+            v = _find_key_value(text, key)
+        return text, missing
+    if v is not None:
+        raise ValueError(f'"{key}" exists but is not an array')
+    brace = _skip_ignorable(text, 0)
+    if brace >= len(text) or text[brace] != "{":
+        raise ValueError("config root is not an object")
+    close_end = _match_close(text, brace)
+    entry = f'"{key}": [' + ", ".join(json.dumps(val) for val in values) + "]"
+    members = _member_spans(text, brace, close_end)
+    if members:
+        last_start, last_end = members[-1]
+        sep = ",\n" + _indent_of(text, last_start) if "\n" in text else ", "
+        new_text = text[:last_end] + sep + entry + text[last_end:]
+    else:
+        new_text = text[:brace + 1] + "\n  " + entry + "\n" + text[brace + 1:]
+    return new_text, list(values)
+
+
+def jsonc_array_remove(text: str, key: str, values: list[str]):
+    """Remove string values from a top-level array member; (text, removed)."""
+    want = {json.dumps(v) for v in values}
+    v = _find_key_value(text, key)
+    if v is None or v >= len(text) or text[v] != "[":
+        return text, []
+    close_end = _match_close(text, v)
+    targets = [(s, e) for s, e in _member_spans(text, v, close_end)
+               if text[s:e] in want]
+    removed = [json.loads(text[s:e]) for s, e in targets]
+    for s, e in reversed(targets):
+        after = _skip_ignorable(text, e)
+        if after < len(text) and text[after] == ",":
+            start, end = s, after + 1
+        else:
+            j = s - 1
+            while j >= 0 and text[j].isspace():
+                j -= 1
+            if j >= 0 and text[j] == ",":
+                start, end = j, e
+            else:
+                start, end = s, e
+        line_start = text.rfind("\n", 0, start) + 1
+        if text[line_start:start].strip() == "" and text[end:end + 1] == "\n":
+            start, end = line_start, end + 1
+        text = text[:start] + text[end:]
+    return text, removed
+
+
+def cmd_enable(args, target, catalog) -> int:
+    project_base = target.project_base(args.project, os.getcwd())
+    entries = sorted(str((ROOT / f"{subject}-skills").resolve())
+                     for subject in catalog)
+    config = target.find_config(project_base)
+    if config is None:
+        config = target.new_config_path(project_base)
+        body = json.dumps({"skills": entries}, indent=2) + "\n"
+        if not write_valid_jsonc(config, body, None):
+            return 1
+        print(f"created: {config}")
+        for entry in entries:
+            print(f"enabled: {entry}")
+        return 0
+    original = config.read_text()
+    try:
+        new_text, added = jsonc_array_add(original, "skills", entries)
+    except ValueError as ex:
+        print(f"FAIL: {config}: {ex}", file=sys.stderr)
+        return 1
+    if not added:
+        print(f"already enabled: all subject paths present in {config}")
+        return 0
+    if not write_valid_jsonc(config, new_text, original):
+        return 1
+    for entry in added:
+        print(f"enabled: {entry}")
+    print(f"updated: {config}")
+    return 0
+
+
+def cmd_disable(args, target) -> int:
+    project_base = target.project_base(args.project, os.getcwd())
+    entries = sorted(str((ROOT / f"{subject}-skills").resolve())
+                     for subject in load_catalog())
+    config = target.find_config(project_base)
+    if config is None:
+        print(f"no config file under {project_base}; nothing to disable")
+        return 0
+    original = config.read_text()
+    new_text, removed = jsonc_array_remove(original, "skills", entries)
+    if not removed:
+        print(f"no installer entries in {config}; nothing to disable")
+        return 0
+    if not write_valid_jsonc(config, new_text, original):
+        return 1
+    for entry in removed:
+        print(f"disabled: {entry}")
+    print(f"updated: {config}")
+    return 0
+
+
 def cmd_catalog(args, catalog) -> int:
     out = (ROOT / args.out).resolve()
     if ROOT not in out.parents:
@@ -492,6 +819,14 @@ def main() -> int:
     p_catalog.add_argument("--subject", metavar="NAME",
                            help="only this subject area")
 
+    p_enable = sub.add_parser("enable",
+                              help="zero-copy: add this checkout to the skills config")
+    add_location_args(p_enable, top=False)
+
+    p_disable = sub.add_parser("disable",
+                               help="remove this checkout from the skills config")
+    add_location_args(p_disable, top=False)
+
     args = parser.parse_args()
 
     try:
@@ -524,6 +859,10 @@ def main() -> int:
         return cmd_uninstall(args, target)
     if args.command == "catalog":
         return cmd_catalog(args, catalog)
+    if args.command == "enable":
+        return cmd_enable(args, target, catalog)
+    if args.command == "disable":
+        return cmd_disable(args, target)
 
     parser.print_help()
     return 1
