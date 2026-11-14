@@ -23,6 +23,10 @@ Commands:
   abort the update unless `--force` re-copies them too.
 - `uninstall <slug>... | --all` - remove installer-managed skills only;
   foreign files are never touched.
+- `catalog [--out dist/catalog] [--subject X]` - emit an OpenCode V2 HTTP
+  catalog (index.json + <name>/<file> trees) for hosting; version numbers
+  are content hashes so consumer caches refresh on change. Generation
+  only - hosting the directory is the user's responsibility.
 - `--resolve-paths` (top-level) - print resolved paths and exit 0.
 
 Installer-managed means recorded in the lockfile as
@@ -349,6 +353,63 @@ def cmd_update(args, target) -> int:
     return 0
 
 
+def catalog_skill_files(src: Path) -> dict[str, str]:
+    """relpath -> sha256 for every publishable file in a skill directory."""
+    files = {}
+    for p in sorted(src.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(src)
+        if any(part.startswith(".") or part == "__pycache__" for part in rel.parts):
+            continue
+        files[rel.as_posix()] = sha256_file(p)
+    return files
+
+
+def cmd_catalog(args, catalog) -> int:
+    out = (ROOT / args.out).resolve()
+    if ROOT not in out.parents:
+        print(f"REFUSING to write catalog outside the repo: {out}", file=sys.stderr)
+        return 1
+    subjects = [args.subject] if args.subject else sorted(catalog)
+    for subject in subjects:
+        if subject not in catalog:
+            print(f"unknown subject '{subject}': no {subject}-skills/taxonomy.csv",
+                  file=sys.stderr)
+            return 1
+
+    planned = []  # (slug, src_dir, files, version)
+    for subject in subjects:
+        area = ROOT / f"{subject}-skills"
+        for slug in sorted(catalog[subject]):
+            src = area / slug
+            if not src.is_dir():
+                continue  # taxonomy row still planned, no skill directory yet
+            files = catalog_skill_files(src)
+            if "SKILL.md" not in files and f"{slug}.md" not in files:
+                print(f"FAIL: {slug}: catalog entry needs SKILL.md or "
+                      f"{slug}.md", file=sys.stderr)
+                return 1
+            digest = repr(sorted(files.items())).encode()
+            planned.append((slug, src, files, hashlib.sha256(digest).hexdigest()[:12]))
+
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    entries = []
+    for slug, src, files, version in planned:
+        for rel in files:
+            dst = out / slug / rel
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(src / rel, dst)
+        entries.append({"name": slug, "version": version, "files": sorted(files)})
+        print(f"catalog: {slug} v{version} ({len(files)} file(s))")
+    index = out / "index.json"
+    index.write_text(json.dumps({"skills": entries}, indent=2) + "\n")
+    print(f"catalog: {len(entries)} skill(s) -> {index}")
+    return 0
+
+
 def cmd_uninstall(args, target) -> int:
     install_root = resolve_install_root(args, target)
     lockfile_path = target.lockfile_path(install_root)
@@ -424,6 +485,13 @@ def main() -> int:
                              help="remove every installer-managed skill")
     add_location_args(p_uninstall, top=False)
 
+    p_catalog = sub.add_parser("catalog",
+                               help="emit an OpenCode V2 HTTP catalog for hosting")
+    p_catalog.add_argument("--out", metavar="DIR", default="dist/catalog",
+                           help="output directory inside the repo (default: dist/catalog)")
+    p_catalog.add_argument("--subject", metavar="NAME",
+                           help="only this subject area")
+
     args = parser.parse_args()
 
     try:
@@ -454,6 +522,8 @@ def main() -> int:
         return cmd_update(args, target)
     if args.command == "uninstall":
         return cmd_uninstall(args, target)
+    if args.command == "catalog":
+        return cmd_catalog(args, catalog)
 
     parser.print_help()
     return 1

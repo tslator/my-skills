@@ -8,3 +8,6 @@
 
 # Sandbox test harness (scripts/make_sandbox.py)
 sandbox/
+
+# Generated HTTP catalog (install_skills.py catalog)
+dist/
