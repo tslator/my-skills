@@ -41,6 +41,25 @@ this repo's `.opencode/` directory.**
 python3 scripts/make_sandbox.py           # create anything missing
 python3 scripts/make_sandbox.py --reset   # wipe sandbox/ and rebuild
 ```
+
+## Live E2E
+
+`scripts/e2e_http_catalog.py` runs the sandbox against a real `opencode
+serve` instance (V2 HTTP API): stage 1 serves `dist/catalog` on localhost
+and proves skills are advertised, load via the `skill` tool, and the cache
+refreshes only on version bumps; stage 2 proves `enable`/`disable`
+zero-copy discovery from the checkout; stage 3 proves `gate` makes draft
+skills require approval while ready skills do not.
+
+```bash
+python3 scripts/e2e_http_catalog.py            # all stages
+python3 scripts/e2e_http_catalog.py --stage 1  # one stage
+```
+
+Requires `opencode` v2 on PATH with a working provider; LLM steps use a
+small model (`--model provider/model` to change). The harness resets this
+sandbox itself, starts and stops its own servers, and never touches the
+real $HOME.
 """
 
 PROJECT_CONFIG = '{\n  "$schema": "https://opencode.ai/config.json"\n}\n'
