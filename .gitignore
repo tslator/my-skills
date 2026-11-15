@@ -11,3 +11,8 @@ sandbox/
 
 # Generated HTTP catalog (install_skills.py catalog)
 dist/
+
+# Python cache and compiled files
+.py[cod]
+*.py[cod]
+__pycache__/
