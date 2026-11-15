@@ -26,7 +26,8 @@ Commands:
 - `catalog [--out dist/catalog] [--subject X]` - emit an OpenCode V2 HTTP
   catalog (index.json + <name>/<file> trees) for hosting; version numbers
   are content hashes so consumer caches refresh on change. Generation
-  only - hosting the directory is the user's responsibility.
+  only - hosting the directory is the user's responsibility; prints
+  copy-paste serve + skills-config commands after each run.
 - `enable [--project DIR] / disable [--project DIR]` - zero-copy mode:
   merge (or remove) this checkout's `<subject>-skills/` paths into the
   project's skills config array, preserving comments and formatting of
@@ -730,6 +731,10 @@ def jsonc_array_remove(text: str, key: str, values: list[str]):
 
 def cmd_enable(args, target, catalog) -> int:
     project_base = target.project_base(args.project, os.getcwd())
+    if not project_base.is_dir():
+        print(f"FAIL: project directory does not exist: {project_base}",
+              file=sys.stderr)
+        return 1
     entries = sorted(str((ROOT / f"{subject}-skills").resolve())
                      for subject in catalog)
     config = target.find_config(project_base)
@@ -837,6 +842,10 @@ def jsonc_gate_permissions(text: str, slugs: list[str], effect: str):
 
 def cmd_gate(args, target) -> int:
     project_base = target.project_base(args.project, os.getcwd())
+    if not project_base.is_dir():
+        print(f"FAIL: project directory does not exist: {project_base}",
+              file=sys.stderr)
+        return 1
     install_root = resolve_install_root(args, target)
     lock = load_lockfile(target.lockfile_path(install_root))
     if not lock:
@@ -943,7 +952,23 @@ def cmd_catalog(args, catalog) -> int:
     index = out / "index.json"
     index.write_text(json.dumps({"skills": entries}, indent=2) + "\n")
     print(f"catalog: {len(entries)} skill(s) -> {index}")
+    print_next_steps(out)
     return 0
+
+
+def print_next_steps(catalog_dir: Path) -> None:
+    """Print copy-paste hosting/config guidance after a catalog run."""
+    print("""
+next steps:
+  1. serve the catalog (any static HTTP server works), e.g.:
+       python3 -m http.server 8000 --directory """ + str(catalog_dir) + """
+  2. point the consumer project at it - add the URL to the "skills" array
+     in its opencode.json(c) (entries from all discovered configs combine):
+       {
+         "skills": ["http://localhost:8000/"]
+       }
+  3. re-run this command after skill changes; content-hash versions
+     make consumers refresh their cache automatically.""")
 
 
 def cmd_uninstall(args, target) -> int:
