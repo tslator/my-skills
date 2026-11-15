@@ -68,13 +68,16 @@ python3 scripts/install_skills.py catalog                 # -> dist/catalog/
 python3 scripts/install_skills.py catalog --subject python --out dist/py-catalog
 ```
 
-**Serve it.** Any static HTTP server works; OpenCode downloads
+**Serve it.** `scripts/serve.sh` wraps `python3 -m http.server` for the
+catalog directory (`-p/--port`, default 4000; `-d/--dir`, default
+`dist/catalog`); any static HTTP server works. OpenCode downloads
 `<base-url>/index.json` then each file from `<base-url>/<name>/<file>`, so
 serving the catalog directory as the web root keeps the required same-origin
 paths intact:
 
 ```bash
-python3 -m http.server 8000 --directory dist/catalog
+scripts/serve.sh -p 8000                  # serves dist/catalog on :8000
+python3 -m http.server 8000 --directory dist/catalog   # equivalent without the script
 ```
 
 **Point consumers at it.** Add the catalog's base URL to the `skills` array
@@ -130,6 +133,7 @@ consumer root.
 SKILL_TEMPLATE.md           # skeleton + authoring rules every skill is built from
 scripts/check_skills.py     # repository validator
 scripts/install_skills.py   # installer (see Getting started)
+scripts/serve.sh            # serves a generated catalog over HTTP (see HTTP catalog install)
 ```
 
 Current subject areas:
