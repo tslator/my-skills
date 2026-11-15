@@ -4,6 +4,122 @@ A curated library of agent skills, organized by subject area. Each skill is a
 self-contained `SKILL.md` that teaches an agent a specific workflow, following
 a shared authoring convention so adjacent skills never double-trigger.
 
+## Getting started
+
+Install skills with `scripts/install_skills.py`. Pick skills by slug, by whole
+subject area (`--subject X`), by taxonomy Classification group
+(`--group "<Classification>"`), or take everything (`--all`); add
+`--with-deps` to also install the transitive dependency closure from
+`taxonomy.csv`. Every install runs `scripts/check_skills.py` first and refuses
+to proceed if validation fails, and `--dry-run` prints the plan without
+writing anything.
+
+### Project install (default)
+
+Copies skill directories into the consumer project's skills root
+(`.opencode/skills/` for the default `opencode` target). The project is the
+current working directory, or pass `--project DIR` to install from anywhere;
+skill sources always come from this repo checkout:
+
+```bash
+python3 scripts/install_skills.py install python-error-handling --with-deps
+python3 scripts/install_skills.py install --subject python
+python3 scripts/install_skills.py install --group "Project foundation"
+python3 scripts/install_skills.py install --all --project /path/to/your/project
+```
+
+### Global install
+
+Add `--global` to install into your user-level skills root
+(`~/.config/opencode/skills/`, respecting `XDG_CONFIG_HOME`) instead of the
+current project:
+
+```bash
+python3 scripts/install_skills.py install python-debugging --global
+```
+
+### Zero-copy install (`enable` / `disable`)
+
+Instead of copying, `enable` merges this checkout's absolute
+`<subject>-skills/` paths into the consumer project's `skills` config array
+in `opencode.jsonc` or `opencode.json` (created if the project has none), so
+skills are read straight from the checkout and always current. `disable`
+removes those entries again. Both are idempotent, preserve comments and
+formatting of everything else, and never touch foreign config entries:
+
+```bash
+python3 scripts/install_skills.py enable --project /path/to/your/project
+python3 scripts/install_skills.py disable --project /path/to/your/project
+```
+
+### HTTP catalog install (`catalog`)
+
+For hosting-based installs, `catalog` generates an OpenCode V2 HTTP catalog
+(`index.json` plus one file tree per skill) into an output directory
+(`--out DIR`, default `dist/catalog/`). The directory must be inside this
+repo and is regenerated from scratch on each run. Version numbers are content
+hashes, so consumer caches refresh when skills change. Generation only —
+`catalog` never edits any config file; hosting the directory is your
+responsibility. After each run the command prints the serve and config
+commands below for you to copy:
+
+```bash
+python3 scripts/install_skills.py catalog                 # -> dist/catalog/
+python3 scripts/install_skills.py catalog --subject python --out dist/py-catalog
+```
+
+**Serve it.** Any static HTTP server works; OpenCode downloads
+`<base-url>/index.json` then each file from `<base-url>/<name>/<file>`, so
+serving the catalog directory as the web root keeps the required same-origin
+paths intact:
+
+```bash
+python3 -m http.server 8000 --directory dist/catalog
+```
+
+**Point consumers at it.** Add the catalog's base URL to the `skills` array
+in the consumer project's `opencode.json(c)` (or the global config). `http(s)`
+URLs are loaded as HTTP catalogs, and entries from all discovered config files
+are combined rather than replaced:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": [
+    "http://localhost:8000/" // base URL of the hosted catalog
+  ]
+}
+```
+
+**Running the consumer in a container?** `localhost` inside a container is the
+container itself, not the host serving the catalog. Run the agent with a host
+alias (engine-portable), e.g. `opencode-container --host-access --beads
+--herdr`, and set the catalog URL to the engine's host name instead:
+
+- podman: `http://host.containers.internal:8000/`
+- docker: `http://host.docker.internal:8000/`
+
+Downside: the alias name differs per engine, and the flag must be passed on
+every run.
+
+Re-run `catalog` after skill changes; the content-hash versions change with
+the files, so consumers refresh their caches automatically.
+
+### Managing installed skills
+
+Copied installs are tracked in a lockfile beside the skills root, so the
+installer only ever touches its own files:
+
+- `list [--subject X]` — catalog view with per-skill install status.
+- `status` — reports each managed skill as missing / drifted / outdated / up-to-date.
+- `update` — re-copies outdated skills; refuses to overwrite local edits unless `--force`.
+- `uninstall <slug>... | --all` — removes installer-managed skills only.
+
+`install --agent` additionally generates one `<subject>-mentor.md` agent file
+per installed subject area. All commands accept `--target` (currently only
+`opencode`) and `--project DIR` / `--home DIR` to point at a different
+consumer root.
+
 ## Layout
 
 ```
@@ -13,6 +129,7 @@ a shared authoring convention so adjacent skills never double-trigger.
     └── SKILL.md            # the skill itself (frontmatter name == directory name)
 SKILL_TEMPLATE.md           # skeleton + authoring rules every skill is built from
 scripts/check_skills.py     # repository validator
+scripts/install_skills.py   # installer (see Getting started)
 ```
 
 Current subject areas:
@@ -44,10 +161,11 @@ python3 scripts/check_skills.py
 Checks layout, frontmatter, description formula, length, cross-references, and
 taxonomy↔directory sync for every subject area. Run it after any skill change.
 
-## Installer contract (planned)
+## Installer contract
 
-This repository is the source of truth for a planned installer that lets
-developers select individual skills or subject-area groups, install them into
+This repository is the source of truth for the installer
+(`scripts/install_skills.py`, Getting started above), which lets developers
+select individual skills or subject-area groups, install them into
 a specific agent framework, and update them later as new capabilities are
 added. The installer relies on:
 
