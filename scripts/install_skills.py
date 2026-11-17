@@ -609,6 +609,11 @@ def _insert_after_last(text: str, open_i: int, close_end: int,
     if not members:
         return text[:open_i + 1] + " " + entry + " " + text[close_end - 1:]
     last_start, last_end = members[-1]
+    after = _skip_ignorable(text, last_end)
+    if after < close_end - 1 and text[after] == ",":
+        # trailing comma: append after it so the comma stays inside the list
+        sep = "\n" + _indent_of(text, last_start) if "\n" in text[open_i + 1:close_end - 1] else " "
+        return text[:after + 1] + sep + entry + text[after + 1:]
     if "\n" in text[open_i + 1:close_end - 1]:
         ins = ",\n" + _indent_of(text, last_start) + entry
     else:
@@ -652,18 +657,29 @@ def strip_jsonc_comments(text: str) -> str:
     return "".join(out)
 
 
+def _strip_trailing_commas(text: str) -> str:
+    """Remove commas immediately before }/] (JSONC allows them, json doesn't)."""
+    return re.sub(r",(\s*[}\]])", r"\1", text)
+
+
 def write_valid_jsonc(path: Path, new_text: str, original: str | None) -> bool:
     """Write only if the result parses as JSONC; restore original on failure."""
     try:
         parsed = json.loads(strip_jsonc_comments(new_text))
         if not isinstance(parsed, dict):
             raise ValueError("config root is not an object")
-    except (ValueError, json.JSONDecodeError) as ex:
-        print(f"FAIL: edit of {path} produced invalid JSON ({ex}); "
-              "leaving file unchanged", file=sys.stderr)
-        if original is not None:
-            path.write_text(original)
-        return False
+    except (ValueError, json.JSONDecodeError):
+        try:
+            parsed = json.loads(_strip_trailing_commas(
+                strip_jsonc_comments(new_text)))
+            if not isinstance(parsed, dict):
+                raise ValueError("config root is not an object")
+        except (ValueError, json.JSONDecodeError) as ex:
+            print(f"FAIL: edit of {path} produced invalid JSON ({ex}); "
+                  "leaving file unchanged", file=sys.stderr)
+            if original is not None:
+                path.write_text(original)
+            return False
     path.write_text(new_text)
     return True
 
@@ -685,19 +701,8 @@ def jsonc_array_add(text: str, key: str, values: list[str]):
         return text, missing
     if v is not None:
         raise ValueError(f'"{key}" exists but is not an array')
-    brace = _skip_ignorable(text, 0)
-    if brace >= len(text) or text[brace] != "{":
-        raise ValueError("config root is not an object")
-    close_end = _match_close(text, brace)
     entry = f'"{key}": [' + ", ".join(json.dumps(val) for val in values) + "]"
-    members = _member_spans(text, brace, close_end)
-    if members:
-        last_start, last_end = members[-1]
-        sep = ",\n" + _indent_of(text, last_start) if "\n" in text else ", "
-        new_text = text[:last_end] + sep + entry + text[last_end:]
-    else:
-        new_text = text[:brace + 1] + "\n  " + entry + "\n" + text[brace + 1:]
-    return new_text, list(values)
+    return _insert_top_member(text, entry), list(values)
 
 
 def jsonc_array_remove(text: str, key: str, values: list[str]):
@@ -729,17 +734,36 @@ def jsonc_array_remove(text: str, key: str, values: list[str]):
     return text, removed
 
 
+def add_config_arg(parser: argparse.ArgumentParser, top: bool) -> None:
+    """Explicit config-file flag for enable/disable (see explicit_config)."""
+    parser.add_argument(
+        "--config", metavar="FILE", default=None if top else argparse.SUPPRESS,
+        help="edit this config file directly (created if missing), bypassing "
+             "project/global config discovery; for container global configs")
+
+
+def explicit_config(args) -> Path | None:
+    """Resolved --config FILE path, or None when the flag was not given."""
+    path = getattr(args, "config", None)
+    return Path(path).expanduser().resolve() if path else None
+
+
 def cmd_enable(args, target, catalog) -> int:
-    project_base = target.project_base(args.project, os.getcwd())
-    if not project_base.is_dir():
-        print(f"FAIL: project directory does not exist: {project_base}",
-              file=sys.stderr)
-        return 1
     entries = sorted(str((ROOT / f"{subject}-skills").resolve())
                      for subject in catalog)
-    config = target.find_config(project_base)
-    if config is None:
-        config = target.new_config_path(project_base)
+    config = explicit_config(args)
+    if config is not None:
+        config.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        project_base = target.project_base(args.project, os.getcwd())
+        if not project_base.is_dir():
+            print(f"FAIL: project directory does not exist: {project_base}",
+                  file=sys.stderr)
+            return 1
+        config = target.find_config(project_base)
+        if config is None:
+            config = target.new_config_path(project_base)
+    if not config.is_file():
         body = json.dumps({"skills": entries}, indent=2) + "\n"
         if not write_valid_jsonc(config, body, None):
             return 1
@@ -765,12 +789,17 @@ def cmd_enable(args, target, catalog) -> int:
 
 
 def cmd_disable(args, target) -> int:
-    project_base = target.project_base(args.project, os.getcwd())
     entries = sorted(str((ROOT / f"{subject}-skills").resolve())
                      for subject in load_catalog())
-    config = target.find_config(project_base)
+    config = explicit_config(args)
     if config is None:
-        print(f"no config file under {project_base}; nothing to disable")
+        project_base = target.project_base(args.project, os.getcwd())
+        config = target.find_config(project_base)
+        if config is None:
+            print(f"no config file under {project_base}; nothing to disable")
+            return 0
+    if not config.is_file():
+        print(f"no config file at {config}; nothing to disable")
         return 0
     original = config.read_text()
     new_text, removed = jsonc_array_remove(original, "skills", entries)
@@ -794,7 +823,13 @@ def _insert_top_member(text: str, member_text: str) -> str:
     members = _member_spans(text, brace, close_end)
     if members:
         last_start, last_end = members[-1]
-        sep = ",\n" + _indent_of(text, last_start) if "\n" in text else ", "
+        multiline = "\n" in text
+        after = _skip_ignorable(text, last_end)
+        if after < close_end - 1 and text[after] == ",":
+            # trailing comma: append after it so the comma stays inside
+            sep = "\n" + _indent_of(text, last_start) if multiline else " "
+            return text[:after + 1] + sep + member_text + text[after + 1:]
+        sep = ",\n" + _indent_of(text, last_start) if multiline else ", "
         return text[:last_end] + sep + member_text + text[last_end:]
     return text[:brace + 1] + "\n  " + member_text + "\n" + text[brace + 1:]
 
@@ -1006,6 +1041,7 @@ def now_utc() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     add_location_args(parser, top=True)
+    add_config_arg(parser, top=True)
     parser.add_argument("--resolve-paths", action="store_true",
                         help="print resolved paths and exit 0 without installing")
     sub = parser.add_subparsers(dest="command")
@@ -1060,10 +1096,12 @@ def main() -> int:
     p_enable = sub.add_parser("enable",
                               help="zero-copy: add this checkout to the skills config")
     add_location_args(p_enable, top=False)
+    add_config_arg(p_enable, top=False)
 
     p_disable = sub.add_parser("disable",
                                help="remove this checkout from the skills config")
     add_location_args(p_disable, top=False)
+    add_config_arg(p_disable, top=False)
 
     p_gate = sub.add_parser(
         "gate",

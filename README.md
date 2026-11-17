@@ -52,6 +52,15 @@ python3 scripts/install_skills.py enable --project /path/to/your/project
 python3 scripts/install_skills.py disable --project /path/to/your/project
 ```
 
+`--config FILE` targets one explicit config file instead of the
+project/global discovery (created with a `skills` skeleton if missing), for
+environments where the global config lives at a fixed path — e.g. the
+opencode-container image uses `/app/.config/opencode/opencode.json`:
+
+```bash
+python3 scripts/install_skills.py enable --config /app/.config/opencode/opencode.json
+```
+
 ### HTTP catalog install (`catalog`)
 
 For hosting-based installs, `catalog` generates an OpenCode V2 HTTP catalog
