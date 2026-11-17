@@ -61,6 +61,16 @@ opencode-container image uses `/app/.config/opencode/opencode.json`:
 python3 scripts/install_skills.py enable --config /app/.config/opencode/opencode.json
 ```
 
+`enable` also writes `skill.use` deny policies (the top-level `policies`
+array) for taxonomy entries whose `Status` is not `ready`, so gating never
+drifts from the `skills` array: a draft or planned skill stays removed from
+the catalog even though its directory is enabled. `disable` removes those
+statements again. `gate` re-syncs a config after taxonomy changes — adds
+denies for non-ready slugs and prunes denies for slugs that became ready —
+and never touches foreign policy statements. All skills are currently
+`ready`, so gating writes are no-ops today; the mechanism protects future
+drafts.
+
 ### HTTP catalog install (`catalog`)
 
 For hosting-based installs, `catalog` generates an OpenCode V2 HTTP catalog

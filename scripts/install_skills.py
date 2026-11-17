@@ -705,16 +705,8 @@ def jsonc_array_add(text: str, key: str, values: list[str]):
     return _insert_top_member(text, entry), list(values)
 
 
-def jsonc_array_remove(text: str, key: str, values: list[str]):
-    """Remove string values from a top-level array member; (text, removed)."""
-    want = {json.dumps(v) for v in values}
-    v = _find_key_value(text, key)
-    if v is None or v >= len(text) or text[v] != "[":
-        return text, []
-    close_end = _match_close(text, v)
-    targets = [(s, e) for s, e in _member_spans(text, v, close_end)
-               if text[s:e] in want]
-    removed = [json.loads(text[s:e]) for s, e in targets]
+def _remove_spans(text: str, targets: list[tuple[int, int]]) -> str:
+    """Delete member spans plus their separating comma/line, right-to-left."""
     for s, e in reversed(targets):
         after = _skip_ignorable(text, e)
         if after < len(text) and text[after] == ",":
@@ -731,7 +723,20 @@ def jsonc_array_remove(text: str, key: str, values: list[str]):
         if text[line_start:start].strip() == "" and text[end:end + 1] == "\n":
             start, end = line_start, end + 1
         text = text[:start] + text[end:]
-    return text, removed
+    return text
+
+
+def jsonc_array_remove(text: str, key: str, values: list[str]):
+    """Remove string values from a top-level array member; (text, removed)."""
+    want = {json.dumps(v) for v in values}
+    v = _find_key_value(text, key)
+    if v is None or v >= len(text) or text[v] != "[":
+        return text, []
+    close_end = _match_close(text, v)
+    targets = [(s, e) for s, e in _member_spans(text, v, close_end)
+               if text[s:e] in want]
+    removed = [json.loads(text[s:e]) for s, e in targets]
+    return _remove_spans(text, targets), removed
 
 
 def add_config_arg(parser: argparse.ArgumentParser, top: bool) -> None:
@@ -751,6 +756,7 @@ def explicit_config(args) -> Path | None:
 def cmd_enable(args, target, catalog) -> int:
     entries = sorted(str((ROOT / f"{subject}-skills").resolve())
                      for subject in catalog)
+    gate = non_ready_slugs(flatten(catalog))
     config = explicit_config(args)
     if config is not None:
         config.parent.mkdir(parents=True, exist_ok=True)
@@ -764,33 +770,44 @@ def cmd_enable(args, target, catalog) -> int:
         if config is None:
             config = target.new_config_path(project_base)
     if not config.is_file():
-        body = json.dumps({"skills": entries}, indent=2) + "\n"
+        body_obj = {"skills": entries}
+        if gate:
+            body_obj["policies"] = [json.loads(_policy_obj_text(sl))
+                                    for sl in gate]
+        body = json.dumps(body_obj, indent=2) + "\n"
         if not write_valid_jsonc(config, body, None):
             return 1
         print(f"created: {config}")
         for entry in entries:
             print(f"enabled: {entry}")
+        for sl in gate:
+            print(f"gated (taxonomy not ready): {sl}")
         return 0
     original = config.read_text()
     try:
         new_text, added = jsonc_array_add(original, "skills", entries)
+        new_text, gated = jsonc_policy_gate(new_text, gate)
     except ValueError as ex:
         print(f"FAIL: {config}: {ex}", file=sys.stderr)
         return 1
-    if not added:
+    if not added and not gated:
         print(f"already enabled: all subject paths present in {config}")
         return 0
     if not write_valid_jsonc(config, new_text, original):
         return 1
     for entry in added:
         print(f"enabled: {entry}")
+    for sl in gated:
+        print(f"gated (taxonomy not ready): {sl}")
     print(f"updated: {config}")
     return 0
 
 
 def cmd_disable(args, target) -> int:
+    catalog = load_catalog()
     entries = sorted(str((ROOT / f"{subject}-skills").resolve())
-                     for subject in load_catalog())
+                     for subject in catalog)
+    catalog_slugs = list(flatten(catalog))
     config = explicit_config(args)
     if config is None:
         project_base = target.project_base(args.project, os.getcwd())
@@ -803,13 +820,16 @@ def cmd_disable(args, target) -> int:
         return 0
     original = config.read_text()
     new_text, removed = jsonc_array_remove(original, "skills", entries)
-    if not removed:
+    new_text, ungated = jsonc_policy_ungate(new_text, catalog_slugs)
+    if not removed and not ungated:
         print(f"no installer entries in {config}; nothing to disable")
         return 0
     if not write_valid_jsonc(config, new_text, original):
         return 1
     for entry in removed:
         print(f"disabled: {entry}")
+    for sl in ungated:
+        print(f"ungated: {sl}")
     print(f"updated: {config}")
     return 0
 
@@ -834,114 +854,119 @@ def _insert_top_member(text: str, member_text: str) -> str:
     return text[:brace + 1] + "\n  " + member_text + "\n" + text[brace + 1:]
 
 
-def _perm_obj_text(slug: str, effect: str) -> str:
-    return json.dumps({"action": "skill", "resource": slug, "effect": effect})
+def _policy_obj_text(slug: str) -> str:
+    return json.dumps({"action": "skill.use", "resource": slug,
+                       "effect": "deny"})
 
 
-def jsonc_gate_permissions(text: str, slugs: list[str], effect: str):
-    """Append or update our skill-gating rules; (text, added, updated).
+def _policy_deny_members(text: str, v: int, close_end: int) -> dict:
+    """Map resource -> (start, end) for installer skill.use deny statements."""
+    ours = {}
+    for s, e in _member_spans(text, v, close_end):
+        try:
+            rule = json.loads(strip_jsonc_comments(text[s:e]))
+        except (ValueError, json.JSONDecodeError):
+            continue
+        if (isinstance(rule, dict) and rule.get("action") == "skill.use"
+                and rule.get("effect") == "deny"
+                and isinstance(rule.get("resource"), str)):
+            ours[rule["resource"]] = (s, e)
+    return ours
 
-    Our entries are objects with action "skill", resource in slugs, and
-    effect ask/deny; foreign rules are never touched.
+
+def jsonc_policy_gate(text: str, slugs: list[str]):
+    """Add missing skill.use deny statements; (text, added).
+
+    Policies are binary hard-denies (last match wins); foreign statements
+    are never touched.
     """
-    gated = set(slugs)
-    v = _find_key_value(text, "permissions")
+    v = _find_key_value(text, "policies")
     if v is not None and v < len(text) and text[v] == "[":
         close_end = _match_close(text, v)
-        ours: dict[str, tuple[int, int, str]] = {}
-        for s, e in _member_spans(text, v, close_end):
-            try:
-                rule = json.loads(strip_jsonc_comments(text[s:e]))
-            except (ValueError, json.JSONDecodeError):
-                continue
-            if (isinstance(rule, dict) and rule.get("action") == "skill"
-                    and rule.get("resource") in gated
-                    and rule.get("effect") in ("ask", "deny")):
-                ours[rule["resource"]] = (s, e, rule["effect"])
-        to_update = [sl for sl in slugs if sl in ours and ours[sl][2] != effect]
-        to_add = [sl for sl in slugs if sl not in ours]
-        for sl in sorted(to_update, key=lambda sl: ours[sl][0], reverse=True):
-            s, e, _ = ours[sl]
-            text = text[:s] + _perm_obj_text(sl, effect) + text[e:]
-        for sl in to_add:
-            v = _find_key_value(text, "permissions")
+        ours = _policy_deny_members(text, v, close_end)
+        missing = [sl for sl in slugs if sl not in ours]
+        for sl in missing:
+            v = _find_key_value(text, "policies")
             text = _insert_after_last(text, v, _match_close(text, v),
-                                      _perm_obj_text(sl, effect))
-        return text, to_add, to_update
+                                      _policy_obj_text(sl))
+        return text, missing
     if v is not None:
-        raise ValueError('"permissions" exists but is not an array')
-    member = ('"permissions": ['
-              + ", ".join(_perm_obj_text(sl, effect) for sl in slugs) + "]")
-    return _insert_top_member(text, member), list(slugs), []
+        raise ValueError('"policies" exists but is not an array')
+    member = ('"policies": ['
+              + ", ".join(_policy_obj_text(sl) for sl in slugs) + "]")
+    return _insert_top_member(text, member), list(slugs)
+
+
+def jsonc_policy_ungate(text: str, slugs: list[str]):
+    """Remove installer skill.use deny statements for slugs; (text, removed)."""
+    gated = set(slugs)
+    v = _find_key_value(text, "policies")
+    if v is None or v >= len(text) or text[v] != "[":
+        return text, []
+    targets = [(s, e) for res, (s, e) in
+               _policy_deny_members(text, v, _match_close(text, v)).items()
+               if res in gated]
+    removed = [json.loads(strip_jsonc_comments(text[s:e]))["resource"]
+               for s, e in targets]
+    return _remove_spans(text, targets), removed
+
+
+def non_ready_slugs(flat) -> list[str]:
+    """Catalog slugs whose taxonomy Status is not ready (draft/planned)."""
+    return sorted(slug for slug, (_, row) in flat.items()
+                  if row.get("Status", "").strip().lower() != "ready")
 
 
 def cmd_gate(args, target) -> int:
-    project_base = target.project_base(args.project, os.getcwd())
-    if not project_base.is_dir():
-        print(f"FAIL: project directory does not exist: {project_base}",
-              file=sys.stderr)
-        return 1
-    install_root = resolve_install_root(args, target)
-    lock = load_lockfile(target.lockfile_path(install_root))
-    if not lock:
-        print("no installer-managed skills; nothing to gate")
-        return 0
-    flat = flatten(load_catalog())
-    drafts = [slug for slug in sorted(lock)
-              if slug in flat
-              and flat[slug][1].get("Status", "").strip().lower() == "draft"]
-    total_draft = sum(1 for _, row in flat.values()
-                      if row.get("Status", "").strip().lower() == "draft")
-    subjects = ", ".join(sorted({sub for sub, _ in flat.values()}))
-    note = (f"note: all {len(flat)} {subjects} taxonomy skills are currently draft"
-            if total_draft == len(flat)
-            else f"note: {total_draft} of {len(flat)} taxonomy skills are draft")
-    if not drafts:
-        print(f"no installed draft skills to gate ({note})")
-        return 0
+    """Reconcile skill.use deny policies with taxonomy Status.
 
-    config = target.find_config(project_base)
-    original = config.read_text() if config else None
-    try:
+    Non-ready (draft/planned) slugs get a hard deny statement; denies for
+    slugs that became ready are pruned. enable/disable already do this for
+    their own writes; gate re-syncs a config after taxonomy changes.
+    """
+    config = explicit_config(args)
+    if config is not None:
+        config.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        project_base = target.project_base(args.project, os.getcwd())
+        if not project_base.is_dir():
+            print(f"FAIL: project directory does not exist: {project_base}",
+                  file=sys.stderr)
+            return 1
+        config = target.find_config(project_base)
         if config is None:
             config = target.new_config_path(project_base)
-            rules = ",\n    ".join(_perm_obj_text(sl, args.effect)
-                                   for sl in drafts)
-            new_text = '{\n  "permissions": [\n    ' + rules + "\n  ]\n}\n"
-            added, updated = list(drafts), []
-        else:
-            new_text, added, updated = jsonc_gate_permissions(
-                original, drafts, args.effect)
+    flat = flatten(load_catalog())
+    deny = non_ready_slugs(flat)
+    non_ready = set(deny)
+    ready = sorted(slug for slug in flat if slug not in non_ready)
+    if not config.is_file():
+        if not deny:
+            print("no non-ready taxonomy skills; nothing to gate")
+            return 0
+        body = json.dumps({"policies": [json.loads(_policy_obj_text(sl))
+                                        for sl in deny]}, indent=2) + "\n"
+        if not write_valid_jsonc(config, body, None):
+            return 1
+        print(f"created: {config}")
+        print(f"gated {len(deny)} non-ready skill(s) with skill.use deny")
+        return 0
+    original = config.read_text()
+    try:
+        new_text, added = jsonc_policy_gate(original, deny)
+        new_text, removed = jsonc_policy_ungate(new_text, ready)
     except ValueError as ex:
         print(f"FAIL: {config}: {ex}", file=sys.stderr)
         return 1
-    if not added and not updated:
-        print(f"already gated: {len(drafts)} draft skill(s) with "
-              f"effect={args.effect}")
+    if not added and not removed:
+        print(f"already in sync: {len(deny)} non-ready skill(s) gated")
         return 0
     if not write_valid_jsonc(config, new_text, original):
         return 1
     if added:
-        print(f"gated {len(added)} draft skill(s) with effect={args.effect} "
-              f"({note})")
-    if updated:
-        print(f"updated {len(updated)} existing rule(s) to effect={args.effect}")
-    v = _find_key_value(new_text, "permissions")
-    stale = 0
-    if v is not None and new_text[v] == "[":
-        for s, e in _member_spans(new_text, v, _match_close(new_text, v)):
-            try:
-                rule = json.loads(strip_jsonc_comments(new_text[s:e]))
-            except (ValueError, json.JSONDecodeError):
-                continue
-            if (isinstance(rule, dict) and rule.get("action") == "skill"
-                    and rule.get("effect") in ("ask", "deny")
-                    and rule.get("resource") in flat
-                    and rule["resource"] not in drafts):
-                stale += 1
-    if stale:
-        print(f"note: left {stale} previously-gated rule(s) for skills no "
-              "longer installed as draft in place (gate does not prune)")
+        print(f"gated {len(added)} non-ready skill(s) with skill.use deny")
+    if removed:
+        print(f"ungated {len(removed)} ready skill(s)")
     print(f"updated: {config}")
     return 0
 
@@ -1105,11 +1130,10 @@ def main() -> int:
 
     p_gate = sub.add_parser(
         "gate",
-        help="add ask/deny skill permissions for installed draft skills "
-             "(currently every python taxonomy skill is draft)")
-    p_gate.add_argument("--effect", choices=["ask", "deny"], default="ask",
-                        help="permission effect (default: ask)")
+        help="reconcile skill.use deny policies with taxonomy Status "
+             "(non-ready slugs denied; enable/disable do this automatically)")
     add_location_args(p_gate, top=False)
+    add_config_arg(p_gate, top=False)
 
     args = parser.parse_args()
 

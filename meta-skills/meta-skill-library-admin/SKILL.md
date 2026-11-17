@@ -33,6 +33,9 @@ hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
 - The config watcher picks up edits within seconds; no restart needed.
 - Unknown paths are ignored with a warning, so typos degrade safely — but
   always verify (Workflow step 6) rather than assume.
+- `enable`/`disable` automatically maintain `skill.use` deny policies for
+  taxonomy entries whose Status is not `ready`; never hand-write those
+  statements. `gate` re-syncs them after taxonomy status changes.
 
 ## Workflow
 1. **Interview**: read every `<subject>-skills/taxonomy.csv` (columns:
