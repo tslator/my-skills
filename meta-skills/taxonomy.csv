@@ -1,0 +1,2 @@
+Classification,Skill,Slug,Status,Depends-on,Brief description
+Library administration,Skill library admin,meta-skill-library-admin,ready,"","Use when the user wants to choose, enable, disable, or audit which library skills are active globally or for one project. Covers workflow/stack interview, taxonomy slug resolution with dependency closure, config diff preview, and global vs project enablement writes. Not for authoring or editing skills themselves (library root SKILL_TEMPLATE.md)."

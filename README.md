@@ -148,6 +148,8 @@ scripts/serve.sh            # serves a generated catalog over HTTP (see HTTP cat
 Current subject areas:
 
 - `python-skills/` — Python development (45 skills, see `python-skills/taxonomy.csv`)
+- `meta-skills/` — library administration itself (1 skill: `meta-skill-library-admin`,
+  the interactive enable/disable workflow; see `meta-skills/taxonomy.csv`)
 
 ## Conventions
 
