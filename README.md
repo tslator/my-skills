@@ -160,6 +160,8 @@ Current subject areas:
 - `python-skills/` — Python development (45 skills, see `python-skills/taxonomy.csv`)
 - `meta-skills/` — library administration itself (1 skill: `meta-skill-library-admin`,
   the interactive enable/disable workflow; see `meta-skills/taxonomy.csv`)
+- `web-skills/` — web and hypermedia UI development (2 ready + 9 planned,
+  see `web-skills/taxonomy.csv`; plan in `docs/web-skills-plan.md`)
 
 ## Conventions
 
