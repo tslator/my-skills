@@ -1,7 +1,8 @@
 # Plan: `web-skills` subject area (htmx + companions)
 
-Status: approved 2026-11-18. First wave ships `web-htmx` and
-`web-frontend-practices` as `ready`; the remaining nine rows are `planned`.
+Status: approved 2026-11-18. Complete 2026-11-18: all eleven rows are `ready`
+(`web-htmx` and `web-frontend-practices` shipped first; the remaining nine
+skills were authored per `docs/web-skills-completion-plan.md`).
 
 ## Category decision
 
@@ -27,17 +28,17 @@ are half server-side. `frontend-` would misleadingly exclude them.
 
 | Classification | Skill | Slug | Status | Depends-on |
 |---|---|---|---|---|
-| Workflow orchestration | New web project bootstrap | web-new-project | planned | web-project-setup; web-frontend-practices |
-| Core development | Project setup | web-project-setup | planned | web-build-and-delivery |
+| Workflow orchestration | New web project bootstrap | web-new-project | ready | web-project-setup; web-frontend-practices |
+| Core development | Project setup | web-project-setup | ready | web-build-and-delivery |
 | Core development | Frontend practices | web-frontend-practices | ready | web-htmx; web-templating |
 | Application interfaces | htmx hypermedia UI | web-htmx | ready | web-templating; web-realtime-updates |
-| Application interfaces | Server-rendered templates | web-templating | planned | web-frontend-practices |
-| Application interfaces | Alpine.js interactivity | web-alpine-js | planned | web-htmx |
-| Application interfaces | Realtime browser updates | web-realtime-updates | planned | web-htmx |
-| Application interfaces | CSS styling | web-styling | planned | web-frontend-practices |
-| Operations and quality | Frontend security | web-frontend-security | planned | web-htmx |
-| Operations and quality | Frontend testing | web-frontend-testing | planned | web-htmx |
-| Operations and quality | Build and delivery | web-build-and-delivery | planned | web-project-setup |
+| Application interfaces | Server-rendered templates | web-templating | ready | web-frontend-practices |
+| Application interfaces | Alpine.js interactivity | web-alpine-js | ready | web-htmx |
+| Application interfaces | Realtime browser updates | web-realtime-updates | ready | web-htmx |
+| Application interfaces | CSS styling | web-styling | ready | web-frontend-practices |
+| Operations and quality | Frontend security | web-frontend-security | ready | web-htmx |
+| Operations and quality | Frontend testing | web-frontend-testing | ready | web-htmx |
+| Operations and quality | Build and delivery | web-build-and-delivery | ready | web-project-setup |
 
 ## Companion rationale
 

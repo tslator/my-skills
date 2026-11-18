@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Orchestrator skills are intentionally short (they only sequence sub-skills)
 # and their descriptions summarize orchestration instead of the full formula.
-ORCHESTRATORS = {"python-new-project"}
+ORCHESTRATORS = {"python-new-project", "web-new-project"}
 
 # Tokens that look like slugs but are not (library names, config keys).
 IGNORE_TOKENS = {"python-docx"}
