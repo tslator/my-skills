@@ -1,13 +1,13 @@
 ---
 name: web-styling
-description: Use when structuring CSS for web UIs. Covers custom properties, flexbox/grid layout, utility-vs-component CSS, dark mode, responsive design. Not for the accessibility contrast floor (see web-frontend-practices), markup and template structure (see web-templating).
+description: Use when structuring CSS for web UIs. Covers custom properties, flexbox/grid layout, utility-vs-component CSS, dark mode, responsive design. Not for the accessibility contrast floor (see web-frontend-practices), markup and template structure (see web-templating), Tailwind setup and utility-class mechanics (see web-tailwind).
 ---
 
 # CSS Styling
 
 ## Scope
 In: CSS architecture (custom properties, naming, layering), layout systems (flexbox/grid), utility-vs-component CSS policy, dark mode theming, responsive breakpoints.
-Out (see other skills): contrast and focus-visibility floor → web-frontend-practices; class placement in markup → web-templating; build pipeline for CSS files → web-build-and-delivery; local dev/reload for stylesheets → web-project-setup.
+Out (see other skills): contrast and focus-visibility floor → web-frontend-practices; class placement in markup → web-templating; build pipeline for CSS files → web-build-and-delivery; local dev/reload for stylesheets → web-project-setup; Tailwind installation, tokens, and utility mechanics → web-tailwind.
 
 ## Workflow
 1. **Establish the token layer first.** Define every reusable value as a custom property on `:root` (colors, spacing, radii, fonts, shadows) before writing component rules; components consume tokens, never raw hex values or magic pixels.
@@ -38,7 +38,7 @@ Name tokens by role (`--accent`, `--danger`), never by color (`--green-500`), so
 | Strategy | When | Shape |
 |---|---|---|
 | Plain component CSS | < ~10 templates, no build step (default per web-frontend-practices) | one stylesheet, `.card { }` rules from tokens |
-| Utility-first (Tailwind or hand-rolled) | design system enforced in markup, team prefers locality | classes in templates (web-templating), tokens in config |
+| Utility-first (Tailwind or hand-rolled) | design system enforced in markup, team prefers locality | classes in templates (web-templating), tokens in config; for Tailwind see web-tailwind |
 | Hybrid | component CSS plus a small utility set (`.sr-only`, `.mt-2`) | utilities are the only allowed one-offs |
 
 Never mix ad-hoc inline `style=""` with either strategy; one-off values become tokens or go away.

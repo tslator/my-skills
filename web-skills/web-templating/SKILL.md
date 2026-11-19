@@ -1,13 +1,13 @@
 ---
 name: web-templating
-description: Use when rendering server-side HTML pages and fragments. Covers template engine selection (Jinja2, templ, handlebars, ERB), partial and fragment composition, escaping policy, template unit tests. Not for htmx swap mechanics (see web-htmx), client-side state rendering (see web-alpine-js), CSS in markup (see web-styling).
+description: Use when rendering server-side HTML pages and fragments. Covers template engine selection (Jinja2, templ, handlebars, ERB), partial and fragment composition, escaping policy, template unit tests. Not for htmx swap mechanics (see web-htmx), client-side state rendering (see web-alpine-js), CSS in markup (see web-styling), Tailwind utility classes in markup (see web-tailwind).
 ---
 
 # Server-Rendered Templates
 
 ## Scope
 In: template engine selection, layout/partial/fragment composition, the fragment-vs-full-page response contract, escaping policy, template unit tests.
-Out (see other skills): htmx attributes and swap mechanics → web-htmx; client-side state rendering → web-alpine-js; CSS in markup → web-styling; swap-target XSS review → web-frontend-security; browser-level flows → web-frontend-testing.
+Out (see other skills): htmx attributes and swap mechanics → web-htmx; client-side state rendering → web-alpine-js; CSS in markup → web-styling; Tailwind utility classes in markup → web-tailwind; swap-target XSS review → web-frontend-security; browser-level flows → web-frontend-testing.
 
 ## Workflow
 1. **Pick the engine from the backend language** (table below); never introduce a template engine foreign to the server's ecosystem.
