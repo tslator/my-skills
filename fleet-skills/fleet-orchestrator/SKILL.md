@@ -16,6 +16,7 @@ Out (tool-owned, fetched at runtime — never vendored):
 
 - Herdr pane/agent command syntax, IDs, layout, and safety rules → the herdr skill; if it is not already in your context, run `herdr --skill` and treat that output as the authority.
 - Beads command semantics and the session-close protocol → `bd prime` (SSOT for the current beads workflow rules).
+- Serial single-agent gated bead processing → `fleet-bead-pilot`.
 
 ## Preconditions
 
