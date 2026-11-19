@@ -1,0 +1,2 @@
+Classification,Skill,Slug,Status,Depends-on,Brief description
+Fleet orchestration,Orchestrator,fleet-orchestrator,ready,"","Use when the user explicitly asks to drive a fleet of worker agents with Herdr and Beads: plan batches, spawn/dispatch/monitor workers, integrate and close issues. Prereqs are tool-owned — the herdr skill (herdr --skill) and beads context (bd prime) — fetched at runtime and never vendored here."

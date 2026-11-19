@@ -162,6 +162,9 @@ Current subject areas:
   the interactive enable/disable workflow; see `meta-skills/taxonomy.csv`)
 - `web-skills/` — web and hypermedia UI development (11 skills,
   see `web-skills/taxonomy.csv`; plan in `docs/web-skills-plan.md`)
+- `fleet-skills/` — driving fleets of worker agents with Herdr and Beads
+  (1 skill: `fleet-orchestrator`; see `fleet-skills/taxonomy.csv`; plan in
+  `docs/fleet-skills-plan.md`)
 
 ## Conventions
 
