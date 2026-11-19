@@ -29,7 +29,9 @@ Gate-specific handling:
 
 ## Gate 2 — implement-review
 
-Ask after implementation, presenting `git diff --stat` and test/lint/build output.
+Ask after the worker reports `DONE` and the pilot has independently verified.
+Evidence is the pilot's own verification of the worker's output — never the
+worker's claims alone.
 
 > **Gate 2 — review the implementation for `<id>`?**
 > Changed: <diff --stat summary>
@@ -67,3 +69,21 @@ Options: `approved (continue)` · `pick a different bead` · `stop here`
 
 Gate-specific handling: `pick a different bead` → show `bd ready` and let the
 user choose. `stop here` → exit the loop cleanly (no bead left half-processed).
+
+## Worker-dialog escalation (not a gate)
+
+Use whenever the `bead-worker` agent shows an approval or question dialog
+(detected via `herdr agent wait bead-worker --until blocked`). The pilot must
+never answer it itself — surface it verbatim and let the user decide.
+
+> **The worker needs a decision.**
+> Agent: `bead-worker` (pane `<pane-id>`)
+> Dialog: <exact dialog text>
+> Options offered: <exact options>
+> Current bead: `<id>` — `<title>`
+
+Options: `approve <option>` · `deny` · `type a custom answer` · `stop`
+
+Gate-specific handling: relay the user's choice to the worker with
+`herdr agent prompt bead-worker "<answer>"`; `stop` → close the worker and
+apply the normal stop/abort handling for the current bead.
