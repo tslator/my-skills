@@ -11,6 +11,8 @@ A subject area is any top-level `<subject>-skills/` folder containing a
 - length is 60-120 lines (orchestrators are exempt, see ORCHESTRATORS);
 - every slug reference inside SKILL.md files and every `Depends-on` entry in
   the taxonomy resolves to a slug in the same subject area;
+- the `Depends-on` graph is a DAG (a cycle means bidirectional routing
+  references leaked into what should be true prerequisites);
 - taxonomy rows and skill directories are in sync (rows with Status "planned"
   may not have a directory yet).
 
@@ -44,6 +46,53 @@ def parse_frontmatter(text: str) -> dict | None:
             key, _, value = line.partition(":")
             fields[key.strip()] = value.strip()
     return fields
+
+
+def depends_on_graph(rows: list[dict]) -> dict[str, list[str]]:
+    """Return {slug: [dependency slugs]} for taxonomy rows."""
+    graph = {}
+    for row in rows:
+        deps = row.get("Depends-on", "").strip()
+        graph[row["Slug"]] = [
+            d.strip() for d in deps.split(";") if d.strip()
+        ]
+    return graph
+
+
+def find_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
+    """Return distinct cycles in a directed graph as node paths.
+
+    Each cycle is reported once, rotated so it starts at its
+    alphabetically smallest node.
+    """
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color = {node: WHITE for node in graph}
+    stack: list[str] = []
+    cycles: list[list[str]] = []
+    seen: set[tuple[str, ...]] = set()
+
+    def visit(node: str) -> None:
+        color[node] = GRAY
+        stack.append(node)
+        for dep in graph.get(node, []):
+            if dep not in color:
+                continue  # unknown slugs are reported by other checks
+            if color[dep] == GRAY:
+                cycle = stack[stack.index(dep):]
+                k = cycle.index(min(cycle))
+                key = tuple(cycle[k:] + cycle[:k])
+                if key not in seen:
+                    seen.add(key)
+                    cycles.append(list(key))
+            elif color[dep] == WHITE:
+                visit(dep)
+        stack.pop()
+        color[node] = BLACK
+
+    for node in sorted(graph):
+        if color[node] == WHITE:
+            visit(node)
+    return cycles
 
 
 def check_area(area: Path, errors: list[str]) -> None:
@@ -119,6 +168,13 @@ def check_area(area: Path, errors: list[str]) -> None:
                     f"{area.name}/taxonomy.csv: '{row['Slug']}' depends on "
                     f"unknown slug '{dep}'"
                 )
+
+    graph = depends_on_graph(rows)
+    for cycle in find_cycles(graph):
+        path = " -> ".join(cycle + [cycle[0]])
+        errors.append(
+            f"{area.name}/taxonomy.csv: Depends-on cycle: {path}"
+        )
 
 
 def main() -> int:

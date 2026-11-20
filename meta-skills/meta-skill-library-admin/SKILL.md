@@ -42,11 +42,17 @@ hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
    Classification, Skill, Slug, Status, Depends-on, Brief description).
    Ask what the user's day-to-day workflow needs (→ global layer) and what
    the current project's stack is (→ project layer). Infer from the repo
-   when possible; ask only what cannot be inferred.
+   when possible; ask only what cannot be inferred. Check the domain fit
+   before resolving: a project with no browser UI (e.g. a serverless game)
+   needs no web-frontend skills at all, not even the decision-layer ones.
 2. **Resolve**: pick slugs from the Brief description column, then expand
-   transitively along `Depends-on` until the set is closed. Include only
-   Status `ready` skills unless the user explicitly accepts `draft`; never
-   reference `planned` (no directory exists).
+   transitively along `Depends-on` (true prerequisites only) until the set
+   is closed. `Depends-on` never contains routing references — `see <slug>`
+   pointers in descriptions are "not for that topic" signposts, not
+   dependencies: offer cross-referenced siblings as suggestions in the
+   preview, never auto-enable them. Include only Status `ready` skills
+   unless the user explicitly accepts `draft`; never reference `planned`
+   (no directory exists).
 3. **Choose layer**: how-you-work skills → global; stack-specific skills →
    the project config.
 4. **Preview**: show the target file, the entries to add or remove, and the
@@ -68,13 +74,17 @@ hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
   (configs are JSONC).
 - Prefer subject-level enablement when the user wants a whole area; use
   per-slug entries only for a curated selection.
+- `Depends-on` lists prerequisites, not related topics: expand closure only
+  along `Depends-on`; cross-referenced siblings (`see <slug>`) are
+  suggestions for the preview, never auto-enabled.
 - From the container host, `opencode-container skills <args...>` runs the
   same installer in a one-shot container; inside a session use the installer
   directly.
 
 ## Done when
-- Every requested slug (with full `Depends-on` closure) appears exactly once
-  in the right layer's `skills` array.
+- Every requested slug (plus its `Depends-on` prerequisite closure) appears
+  exactly once in the right layer's `skills` array, and no skill was enabled
+  solely because a description mentioned it.
 - The config still parses as JSONC and unrelated keys and comments are intact.
 - Each referenced path resolves to a directory containing `SKILL.md`, and
   the enabled skills are visible in the current session's skill list.

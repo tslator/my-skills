@@ -9,8 +9,9 @@ a shared authoring convention so adjacent skills never double-trigger.
 Install skills with `scripts/install_skills.py`. Pick skills by slug, by whole
 subject area (`--subject X`), by taxonomy Classification group
 (`--group "<Classification>"`), or take everything (`--all`); add
-`--with-deps` to also install the transitive dependency closure from
-`taxonomy.csv`. Every install runs `scripts/check_skills.py` first and refuses
+`--with-deps` to also install the transitive `Depends-on` closure from
+`taxonomy.csv` (true prerequisites only — `see <slug>` routing references
+are not followed). Every install runs `scripts/check_skills.py` first and refuses
 to proceed if validation fails, and `--dry-run` prints the plan without
 writing anything.
 

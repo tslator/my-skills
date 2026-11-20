@@ -13,7 +13,8 @@ Commands:
   (verbatim, directory form) into the install root. Selection is by slug(s),
   one whole subject area, one taxonomy Classification group, or everything.
   Pre-flight runs check_skills.py and refuses on failure. `--with-deps` adds
-  the transitive closure over taxonomy `Depends-on` plus `see <slug>`
+  the transitive closure over taxonomy `Depends-on` (true prerequisites only;
+  `see <slug>` routing references are not dependencies).
   description refs. Targets not recorded in the lockfile are foreign: abort
   with a conflict list unless `--force` overwrites and adopts them.
 - `list [--subject X]` - catalog view from taxonomy.csv with per-skill
@@ -110,7 +111,11 @@ def flatten(catalog) -> dict[str, tuple[str, dict]]:
 
 
 def dependency_closure(seeds: list[str], flat) -> tuple[list[str], dict[str, str]]:
-    """BFS closure over Depends-on and `see <slug>` refs.
+    """BFS closure over Depends-on (true prerequisites only).
+
+    `see <slug>` routing references in descriptions are deliberately NOT
+    followed: they are bidirectional "not for that topic" pointers and
+    would pull whole skill clusters into the closure.
 
     Returns (plan, added) where added maps each added slug to a report
     string with its reason and parent chain, e.g.
@@ -125,10 +130,9 @@ def dependency_closure(seeds: list[str], flat) -> tuple[list[str], dict[str, str
         subject, row = flat[slug]
         area_slugs = {s for s, (sub, _) in flat.items() if sub == subject}
         deps = [d.strip() for d in row.get("Depends-on", "").split(";") if d.strip()]
-        sees = re.findall(r"see ([a-z0-9-]+)", row.get("Brief description", ""))
-        for dep in deps + [s for s in sees if s not in deps]:
+        for dep in deps:
             if dep in area_slugs and dep not in plan:
-                reason[dep] = "dep of" if dep in deps else "see-ref in"
+                reason[dep] = "dep of"
                 parent[dep] = slug
                 plan.append(dep)
                 queue.append(dep)
@@ -1083,7 +1087,7 @@ def main() -> int:
     p_install.add_argument("--all", dest="all_skills", action="store_true",
                            help="install every skill of every subject area")
     p_install.add_argument("--with-deps", action="store_true",
-                           help="add transitive Depends-on / see-ref closure")
+                           help="add transitive Depends-on closure")
     p_install.add_argument("--force", action="store_true",
                            help="overwrite and adopt foreign target dirs")
     p_install.add_argument("--dry-run", action="store_true",
