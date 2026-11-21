@@ -9,8 +9,10 @@ description: Use when the user wants to choose, enable, disable, or audit which 
 In: interviewing for workflow and stack, resolving taxonomy slugs with
 `Depends-on` closure, previewing config changes, writing global vs project
 skill enablement, verifying it took effect.
-Out (see library root): skill authoring → `SKILL_TEMPLATE.md`; HTTP catalog
-hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
+Out (see other skills): skill authoring → library root
+`SKILL_TEMPLATE.md`; PRD interpretation → `meta-skill-eng-brief`; HTTP
+catalog hosting → `catalog` subcommand in `scripts/install_skills.py
+--help`.
 
 ## Locating the library and its config
 - **In the opencode-container image**: library at `/opt/my-skills` (stable
@@ -40,9 +42,13 @@ hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
 ## Workflow
 1. **Interview**: read every `<subject>-skills/taxonomy.csv` (columns:
    Classification, Skill, Slug, Status, Depends-on, Brief description).
-   Ask what the user's day-to-day workflow needs (→ global layer) and what
-   the current project's stack is (→ project layer). Infer from the repo
-   when possible; ask only what cannot be inferred. Check the domain fit
+   **Brief pre-check**: if the project has `docs/eng-brief.md`, derive the
+   stack, constraints, and layering hints from its sections 2–4 and reduce
+   the interview to one confirmation pass over the derived picture — never
+   re-ask what the brief already confirms. Otherwise ask what the user's
+   day-to-day workflow needs (→ global layer) and what the current
+   project's stack is (→ project layer). Infer from the repo when
+   possible; ask only what cannot be inferred. Check the domain fit
    before resolving: a project with no browser UI (e.g. a serverless game)
    needs no web-frontend skills at all, not even the decision-layer ones.
 2. **Resolve**: pick slugs from the Brief description column, then expand
@@ -56,7 +62,9 @@ hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
 3. **Choose layer**: how-you-work skills → global; stack-specific skills →
    the project config.
 4. **Preview**: show the target file, the entries to add or remove, and the
-   resulting `skills` array. Get explicit confirmation before writing.
+   resulting `skills` array. When a brief exists, cite its requirement IDs
+   as the evidence line for each proposed slug. Get explicit confirmation
+   before writing.
 5. **Write**:
    - Whole-area enable/disable: `python3 <root>/scripts/install_skills.py
      enable|disable --project <dir>` (project) or
@@ -68,6 +76,9 @@ hosting → `catalog` subcommand in `scripts/install_skills.py --help`.
    own skill list.
 
 ## Rules
+- If `docs/eng-brief.md` exists, it is the source of truth for stack and
+  constraints; conflicts between brief and repo state are surfaced as
+  questions, never resolved silently.
 - Never enable `draft` or `planned` skills without explicit user approval.
 - Never reference skill paths outside the library root.
 - Never rewrite a whole config file; preserve comments and unrelated keys
