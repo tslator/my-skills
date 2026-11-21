@@ -16,3 +16,7 @@ dist/
 .py[cod]
 *.py[cod]
 __pycache__/
+
+# PRD/Briefs
+docs/briefs/**
+docs/prds/**
