@@ -1,6 +1,8 @@
 # Engineering Brief — <project name>
 
-<!-- Copy this file to docs/eng-brief.md in the project and fill it in.
+<!-- DELETE AFTER COPYING. Copy this file to docs/eng-brief.md in the
+     project — or docs/briefs/<prd-name>.md when the repo keeps multiple
+     PRDs — and fill it in.
      Provenance tags: explicit | confirmed | assumed | open.
      Requirement and constraint IDs are permanent: never renumber, reuse,
      or delete one. Status values: active | parked | removed. -->
@@ -18,6 +20,11 @@
 
 ## 2. Requirements
 
+<!-- A `confirmed` item must quote the customer's answer in Evidence and
+     cite its RB-ID; a bare "read-back N" pointer is invalid. A capability
+     term may not presuppose an unresolved section-4 decision; use — when
+     no neutral term applies, and tag analogous requirements alike. -->
+
 | ID | Statement | Provenance | Evidence | Capability terms | Status |
 |---|---|---|---|---|---|
 | R-001 | <one distinct need> | explicit | "<verbatim PRD quote>" | <term; term> | active |
@@ -32,6 +39,11 @@
 
 Capability needs from section 2, with the product choice resolved or left
 open. A decision stays `open` until the customer chooses.
+
+<!-- Decision status values: open | confirmed | agent-default. confirmed
+     only when the customer chose; agent-default = taxonomy-derived default
+     awaiting sign-off. agent-default applies to section-4 decisions only,
+     never to requirement provenance tags. -->
 
 | Capability | Decision | Status | Rationale |
 |---|---|---|---|
@@ -63,3 +75,12 @@ creation command.
 Terms drawn from the `Covers` clauses of the library taxonomies.
 
 - <term> — <plain-language gloss>
+
+## 9. Read-back log
+
+Append-only audit trail: RB-IDs are stable, rows are never renumbered or
+deleted, and every run appends. Outcome: agreed | deferred | redirected.
+
+| RB-ID | Run | Date | Question asked | Customer answer | Outcome | IDs affected |
+|---|---|---|---|---|---|---|
+| RB-1 | 1 | <YYYY-MM-DD> | <question put to the customer> | <customer's words> | agreed | R-001 |
