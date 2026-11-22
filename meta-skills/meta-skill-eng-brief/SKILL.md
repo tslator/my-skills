@@ -1,6 +1,6 @@
 ---
 name: meta-skill-eng-brief
-description: Use when a PRD or customer conversation must be turned into an engineering-level brief that plans, skill selection, and task tracking derive from. Covers interview rounds with plain-language read-backs, requirement IDs with provenance tags, capability-versus-technology separation, decision log, delta re-runs, and a derivation-ready task list. Not for skill enablement (see meta-skill-library-admin).
+description: Use when a PRD or customer conversation must be turned into an engineering-level brief that plans, skill selection, and task tracking derive from. Covers interview rounds with plain-language read-backs, requirement IDs with provenance tags, capability-versus-technology separation, decision log, delta re-runs, and a derivation-ready task list. Not for skill enablement (see meta-skill-library-admin); not for auditing the brief (see meta-skill-eng-review).
 ---
 
 # Engineering Brief Interview
@@ -11,7 +11,7 @@ interview rounds with read-backs; requirement IDs and provenance tags;
 delta re-runs; derivation-ready task list.
 Out (see other skills): skill enablement → `meta-skill-library-admin`;
 task tracking → the beads (`bd`) workflow; skill authoring → library root
-`SKILL_TEMPLATE.md`.
+`SKILL_TEMPLATE.md`; brief audit → `meta-skill-eng-review`.
 
 ## Inputs and artifact
 - **PRD**: a file path or pasted text. The brief defaults to
@@ -71,7 +71,10 @@ task tracking → the beads (`bd`) workflow; skill authoring → library root
    outcome the release gate must reflect generates an "update PRD" task;
    (d) no capability term implies an open section-4 decision; (e) every
    requirement has an ID, provenance tag, and evidence; the changelog
-   matches this run's diff; every template section is present.
+   matches this run's diff; every template section is present. After
+   emitting or updating the brief, always offer to run
+   `meta-skill-eng-review` on it — an offer in text only; the reviewer runs
+   only when the customer accepts.
 
 ## Provenance tags
 | Tag | Meaning | Who may set it |
