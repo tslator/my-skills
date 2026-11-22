@@ -35,6 +35,27 @@ All skills live in `<subject>-skills/<slug>/SKILL.md` (one folder per subject ar
 - **Cross-references**: always by slug, never by prose.
 - **Length**: 60–120 lines per skill; split (and link both ways) before exceeding.
 
+## Command Authoring Conventions
+
+Commands are the second artifact type in this repo and are vendored into
+opencode-container alongside skills: the whole repository is cloned at the
+pinned `vendor/my-skills.sha`, and a top-level `commands/` directory is linked
+as `/my-skills-commands/<name>`. Create every command from `COMMAND_TEMPLATE.md`.
+
+- **`commands/` at the repo root, spelled exactly `commands`**: the name is the
+  interface. Container-side bootstrap skips linking when the directory is
+  absent, so it must exist in the tree.
+- **Disjoint from skill trees**: `commands/` is not a skill directory. Never put
+  a `SKILL.md` inside it, and never add it to the `skills` config array in
+  `opencode.json`. Only `.md` files are discovered as commands — keep the
+  directory free of READMEs and assets, and use plain files, not symlinks.
+- **Frontmatter limited to four fields**: `description`, `agent`, `model`
+  (`provider/model[#variant]`), `subagent: true|false`. The Markdown body is
+  the prompt template; arguments come from `$ARGUMENTS` or `$1`/`$2`.
+- **Validate before merge**: `python scripts/check_commands.py` (skills remain
+  covered by `python scripts/check_skills.py`). After merge, bump and rebuild
+  on the container side: `MY_SKILLS_REPO=… bin/oc-dev skills-bump && bin/oc-dev skills`.
+
 ## Non-Interactive Shell Commands
 
 **ALWAYS use non-interactive flags** with file operations to avoid hanging on confirmation prompts.
