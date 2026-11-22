@@ -14,6 +14,13 @@
 | last-run | <YYYY-MM-DD> |
 | run-mode | first |
 
+<!-- run-mode is the derivation mode of the latest run: first (no prior
+     brief) or delta (re-run against a changed PRD). An audit-fix run
+     corrects the brief after a review without the PRD changing: bump
+     brief-version, update last-run, and append a changelog entry, but
+     leave run-mode at its previous value — the derivation mode did not
+     change. -->
+
 ## 1. Problem statement
 
 <Customer's own words, confirmed by read-back. No jargon.>
