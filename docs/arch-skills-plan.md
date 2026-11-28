@@ -1,7 +1,7 @@
 # Plan: `arch-skills` subject area
 
 Status: draft for approval. Source inventory: `docs/software_architecture_diagramming_skills.md`
-(81 rows, 16 classifications). Target: **78 skills in 17 classifications** under
+(81 rows, 16 classifications). Target: **77 skills in 18 classifications** under
 `arch-skills/` with `arch-` slug prefixes. Tracked in epic `my-skills-rea` (see Progress log).
 
 ## Decisions
@@ -25,7 +25,7 @@ Status: draft for approval. Source inventory: `docs/software_architecture_diagra
    "Create C4 container views" → `arch-c4-container-views`;
    "Define diagram purpose and audience" → `arch-diagram-purpose`;
    "Operate a self-hosted Kroki renderer" → `arch-kroki-renderer`.
-4. **Corrected inventory.** The source doc's 81 rows become 78 after four merges
+4. **Corrected inventory.** The source doc's 81 rows become 77 after four merges
    (below) and the added orchestrator:
    - UMLet *Author* + *Maintain palettes* → `arch-umlet-authoring` (merge);
    - UMLet *Validate semantics and portability* → folded into
@@ -38,7 +38,7 @@ Status: draft for approval. Source inventory: `docs/software_architecture_diagra
    only" clause in ~15 source descriptions is replaced by a "Global requirements"
    preamble in the spec doc; the policy lives in skill bodies only in
    `arch-tooling-selection` and `arch-asset-licensing`.
-6. **Ship the spine first.** `taxonomy.csv` carries all 78 rows with final
+6. **Ship the spine first.** `taxonomy.csv` carries all 77 rows with final
    formula descriptions; only wave 1 is `ready`, the rest are `planned`.
    `planned` rows satisfy slug references without a directory (the
    `web-skills`/`c-skills` precedent), so the routing graph is valid from day one.
@@ -74,7 +74,7 @@ neither is determinable, the planning skills route first.*
 - Add `arch-skills` to `IGNORE_TOKENS` (the scanner matches `arch-[a-z0-9-]+`,
   so the area name itself would trip it). Audit prose for other false-positive
   tokens as they appear; extend `IGNORE_TOKENS` only when actually used.
-- `install` skips rows whose `Status` is `planned`, so the full 78-row spine can
+- `install` skips rows whose `Status` is `planned`, so the full 77-row spine can
   ship before the skills exist. Rows flip to `ready` only once the directory
   passes validation.
 - `Depends-on` must stay a DAG.
@@ -102,7 +102,7 @@ single owner so adjacent skills never double-trigger.
 | Component views | `arch-c4-component-views` vs `arch-component-interface-diagrams` | C4 notation vs UML component notation |
 | Assumption review | `arch-review-assumptions` vs `arch-evidence-model` | extraction owns provenance at creation; review audits it later |
 
-## Classification map (78 rows)
+## Classification map (77 rows)
 
 Origin: `src` = row kept from the source doc, `merge` = partition/merge of source
 rows, `new` = addition.
@@ -274,7 +274,7 @@ rows, `new` = addition.
 | arch-generate-from-inputs | Schema/manifest/source analysis into diagrams; provenance; static vs runtime | src |
 | arch-current-future-state | Ownership, review status, decisions, migration stages; label current/proposed/transitional/retired | src |
 
-**Total: 78 rows across 17 classifications.** Largest group 7 (other tools);
+**Total: 77 rows across 18 classifications.** Largest group 7 (other tools);
 no group exceeds the python/c per-group ceiling of 9.
 
 ## Waves
@@ -285,7 +285,7 @@ skill inside a wave may be expanded into per-skill child beads.
 
 | Wave | Theme | Skills |
 |---|---|---|
-| 0 | Spine: spec-doc revision (title, global requirements, routing section, consolidation record, slug column), `taxonomy.csv` (78 rows, final formula descriptions), `check_skills.py` (`ORCHESTRATORS`, `IGNORE_TOKENS`) | 0 |
+| 0 | Spine: spec-doc revision (title, global requirements, routing section, consolidation record, slug column), `taxonomy.csv` (77 rows, final formula descriptions), `check_skills.py` (`ORCHESTRATORS`, `IGNORE_TOKENS`) | 0 |
 | 1 | Planning core + Mermaid path | arch-diagram-purpose, arch-evidence-model, arch-viewpoints, arch-tooling-selection, arch-acceptance-criteria, arch-mermaid-flowcharts, arch-mermaid-design-diagrams, arch-mermaid-architecture, arch-mermaid-rendering, arch-mermaid-host-compatibility |
 | 2 | Architecture structure | arch-c4-landscape-context, arch-c4-container-views, arch-c4-component-views, arch-layered-ports-adapters, arch-domain-context-maps |
 | 3 | UML structural + behavioral | arch-class-diagrams, arch-package-diagrams, arch-component-interface-diagrams, arch-composite-and-object-diagrams, arch-sequence-diagrams, arch-activity-diagrams, arch-state-machine-diagrams, arch-use-case-diagrams, arch-concurrency-views |
@@ -352,13 +352,13 @@ modeling; generating interactive web viewers.
 
 | Wave | Bead | State | Notes |
 |---|---|---|---|
-| 0 Spine | `my-skills-rea.1` | open | spec-doc revision + taxonomy.csv + validator edits |
-| 1 Planning + Mermaid | `my-skills-rea.2` | open | 10 skills |
-| 2 Architecture structure | `my-skills-rea.3` | open | 5 skills |
-| 3 UML | `my-skills-rea.4` | open | 9 skills |
-| 4 Data + distributed | `my-skills-rea.5` | open | 10 skills |
-| 5 Deployment + security + embedded | `my-skills-rea.6` | open | 11 skills |
-| 6 Other tools + UMLet | `my-skills-rea.7` | open | 9 skills |
-| 7 Rendering infra + validation | `my-skills-rea.8` | open | 10 skills |
-| 8 Visual + interop + docs | `my-skills-rea.9` | open | 12 skills |
-| 9 Orchestrator | `my-skills-rea.10` | open | arch-diagram-workflow |
+| 0 Spine | `my-skills-rea.1` | closed | spec-doc revision + taxonomy.csv + validator edits |
+| 1 Planning + Mermaid | `my-skills-rea.2` | closed | 10 skills |
+| 2 Architecture structure | `my-skills-rea.3` | closed | 5 skills |
+| 3 UML | `my-skills-rea.4` | closed | 9 skills |
+| 4 Data + distributed | `my-skills-rea.5` | closed | 10 skills |
+| 5 Deployment + security + embedded | `my-skills-rea.6` | closed | 11 skills |
+| 6 Other tools + UMLet | `my-skills-rea.7` | closed | 9 skills |
+| 7 Rendering infra + validation | `my-skills-rea.8` | closed | 10 skills |
+| 8 Visual + interop + docs | `my-skills-rea.9` | closed | 12 skills |
+| 9 Orchestrator | `my-skills-rea.10` | closed | arch-diagram-workflow |

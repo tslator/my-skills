@@ -38,7 +38,7 @@ planning skills route first.*
 ## Consolidation record
 
 The original inventory had 81 rows; four merges and one addition produce the
-final 78:
+final 77:
 
 | Source rows | Result |
 |---|---|
@@ -48,7 +48,7 @@ final 78:
 | *Separate architecture model from presentation* | folded into `arch-translate-diagram-tech` |
 | — (new) | `arch-diagram-workflow` orchestrator |
 
-## Inventory (78 rows)
+## Inventory (77 rows)
 
 | Classification | Skill | Slug | Description |
 | --- | --- | --- | --- |

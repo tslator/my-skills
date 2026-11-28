@@ -170,6 +170,9 @@ Current subject areas:
   planned skills, 39 authored so far; `planned` rows are gated out of
   enablement until their skill is written — see `c-skills/taxonomy.csv`; plan in
   `docs/c-skills-plan.md`)
+- `arch-skills/` — software architecture diagramming: planning, notation,
+  free/open-source tooling, rendering infrastructure, and validation (77
+  skills; see `arch-skills/taxonomy.csv`; plan in `docs/arch-skills-plan.md`)
 
 ## Conventions
 
