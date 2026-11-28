@@ -12,7 +12,9 @@ Commands:
   [--with-deps] [--global] [--force] [--dry-run]` - copy skill directories
   (verbatim, directory form) into the install root. Selection is by slug(s),
   one whole subject area, one taxonomy Classification group, or everything.
-  Pre-flight runs check_skills.py and refuses on failure. `--with-deps` adds
+  Pre-flight runs check_skills.py and refuses on failure. Rows whose Status is
+  `planned` (reserved slug, no directory yet) are skipped and counted.
+  `--with-deps` adds
   the transitive closure over taxonomy `Depends-on` (true prerequisites only;
   `see <slug>` routing references are not dependencies).
   description refs. Targets not recorded in the lockfile are foreign: abort
@@ -353,11 +355,16 @@ def cmd_install(args, flat, catalog, target) -> int:
         print(f"+ {slug} ({why})")
 
     drafts = 0
+    planned_skipped = 0
     for slug in plan:
         subject, row = flat[slug]
+        status = row["Status"].strip().lower()
+        if status == "planned":
+            planned_skipped += 1
+            continue  # taxonomy row reserved for a future skill, no directory
         src = ROOT / f"{subject}-skills" / slug
         dst = install_root / slug
-        if row["Status"].strip().lower() == "draft":
+        if status == "draft":
             drafts += 1
         verb = "would copy" if args.dry_run else ("adopt+copy" if slug in conflicts else "copy")
         print(f"{tag}{verb}: {src.relative_to(ROOT)}/ -> {dst}")
@@ -384,6 +391,9 @@ def cmd_install(args, flat, catalog, target) -> int:
         save_lockfile(lockfile_path, lock)
         print(f"lockfile: {lockfile_path}")
 
+    if planned_skipped:
+        print(f"skipped {planned_skipped} planned skill(s): taxonomy row "
+              "reserved, no skill directory yet")
     if drafts:
         print(f"warning: installed {drafts} draft skill(s)")
     return agent_rc

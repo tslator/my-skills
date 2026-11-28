@@ -166,6 +166,10 @@ Current subject areas:
 - `fleet-skills/` — driving fleets of worker agents with Herdr and Beads
   (1 skill: `fleet-orchestrator`; see `fleet-skills/taxonomy.csv`; plan in
   `docs/fleet-skills-plan.md`)
+- `c-skills/` — C development across hosted, Linux, and embedded work (91
+  planned skills, 39 authored so far; `planned` rows are gated out of
+  enablement until their skill is written — see `c-skills/taxonomy.csv`; plan in
+  `docs/c-skills-plan.md`)
 
 ## Conventions
 

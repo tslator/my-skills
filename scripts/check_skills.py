@@ -28,10 +28,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Orchestrator skills are intentionally short (they only sequence sub-skills)
 # and their descriptions summarize orchestration instead of the full formula.
-ORCHESTRATORS = {"python-new-project", "web-new-project", "fleet-orchestrator"}
+ORCHESTRATORS = {"python-new-project", "web-new-project", "fleet-orchestrator", "c-new-project"}
 
 # Tokens that look like slugs but are not (library names, config keys).
-IGNORE_TOKENS = {"python-docx"}
+IGNORE_TOKENS = {"python-docx", "c-skills", "c-ares"}
 
 MIN_LINES, MAX_LINES = 60, 120
 
@@ -153,8 +153,11 @@ def check_area(area: Path, errors: list[str]) -> None:
                 ref = m.group()
                 if ref in IGNORE_TOKENS:
                     continue
-                if m.start() > 0 and line[m.start() - 1] == ".":
-                    continue  # dotted token such as `.python-version`
+                prev = line[m.start() - 1] if m.start() else ""
+                if prev and (prev.isalnum() or prev in "._-"):
+                    # Matched inside a larger token, not a slug reference:
+                    # `.python-version`, `-ffunction-sections`, `--dynamic-list`.
+                    continue
                 if ref not in csv_slugs:
                     errors.append(
                         f"{path.relative_to(ROOT)}:{lineno}: unresolved reference '{ref}'"
