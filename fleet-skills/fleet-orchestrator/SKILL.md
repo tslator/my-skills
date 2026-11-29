@@ -83,23 +83,56 @@ herdr agent prompt worker-<n> "<dispatch text>" --wait --timeout 600000
 - `herdr agent wait <name> --until blocked --timeout <ms>` for approval dialogs; `herdr agent read <name> --source recent-unwrapped --lines 120` for transcripts.
 - `bd list --status=in_progress` to cross-check claims against what agents actually report.
 - **Never answer an approval dialog yourself.** Read it, then surface it to the user with the exact agent name and options.
-- A worker that stalls, crashes, or exits: `bd unclaim <id>` so the work re-enters `bd ready`.
+- A worker that stalls, crashes, or exits before producing owned changes may be
+  unclaimed with notes so the issue returns to `bd ready`. If it changed files,
+  retain the claim and `in_progress` state, note the exact workspace files/commit
+  state, and do not dispatch the issue again until that workspace is resolved.
 
 ### 5. Integrate
 
 For each `DONE <id>`:
 
-1. Verify the change yourself — read the diff, run the project's tests/lint/build.
-2. Only then `bd close <id1> <id2> ...` (batch closes).
-3. `bd close <id> --suggest-next` to surface newly unblocked work; loop back to step 1 while the batch has work and the user wants it to continue.
+1. Verify the change yourself against both the diff and the working/commit state.
+   Re-run the project's applicable tests, lint, and build.
+2. Apply the declared git policy:
+   - **Conservative:** commit is not required; close only after independent
+     verification, leaving owned changes in the shared worktree.
+   - **Commit-enabled:** the worker's commit must exist and contain only this
+     issue's files. A commit failure is `BLOCKED`, not completion: keep the bead
+     `in_progress`/claimed and preserve the commit/worktree state for repair.
+3. Close each verified issue exactly once with `bd close <id>`. Never batch-close
+   an outcome that has not individually passed its transition. Use
+   `bd close <id> --suggest-next` or inspect `bd ready` after all individual closes.
 
-For `BLOCKED <id>`: record the reason with `bd update <id> --notes=...`, decide whether to re-scope, add a dependency, or escalate to the user.
+For `BLOCKED <id>`: record the reason with `bd update <id> --notes=...`. If no
+owned workspace changes exist, unclaim; otherwise retain the claim and list the
+changed files/partial commit so cleanup or handoff is explicit. Close the worker
+after recording the state. Re-scope, add a dependency, or escalate as appropriate.
 
 ### 6. Wind down
 
 - Close only panes/agents you created; leave the user's layout untouched.
 - Run the beads session-close protocol from `bd prime`: close completed issues, run quality gates, `git status`, and hand off — commit/push only with explicit authority.
 - File follow-up `bd create` issues for anything discovered but not done.
+- Close each pane/agent only after its bead outcome, claim state, and workspace
+  state are recorded; never delete a workspace or discard work merely to make a
+  batch look complete.
+
+## Lifecycle and partial batches
+
+`DONE` is a worker report, not a closed bead. A verified outcome transitions as
+`claimed/in_progress` → optional commit success → `closed` → worker/pane cleanup.
+`BLOCKED`, stop, abort, approval denial, or implementation failure leaves the bead
+open; if no worker-owned workspace change exists, unclaim it. Otherwise keep the
+claim and record the partial files/commit for explicit cleanup or handoff. A
+failed commit never changes the bead to `closed`.
+
+Integrate a partial batch one issue at a time: close only independently verified
+successes, keep each failure open with its claim/workspace state, and report both
+sets explicitly. Re-run integration-level quality gates on the combined successful
+changes before final handoff; a later conflict or gate failure reopens no already
+closed bead silently — preserve the successful commit/worktree and create follow-up
+work if the earlier issue itself remains complete.
 
 ## Hard rules
 

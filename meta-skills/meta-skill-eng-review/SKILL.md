@@ -1,6 +1,6 @@
 ---
 name: meta-skill-eng-review
-description: Use when a generated or updated engineering brief must be audited before it drives planning, skill selection, or task tracking. Covers independent PRD re-derivation, provenance and read-back citation audits, requirement-ID permanence and changelog reconciliation, capability/technology separation checks, and derivation-coverage audits. Not for authoring or revising the brief (see meta-skill-eng-brief); not for skill enablement (see meta-skill-library-admin).
+description: Use when a generated or updated engineering brief must be audited before it drives planning, skill selection, or task tracking. Covers independent PRD re-derivation, provenance/RB-ID audits, symmetric requirement and constraint ID lifecycle checks, append-only reports, capability/technology separation, and derivation coverage. Not for authoring or revising the brief (see meta-skill-eng-brief); not for skill enablement (see meta-skill-library-admin).
 Depends-on: meta-skill-eng-brief
 ---
 
@@ -29,7 +29,7 @@ skill enablement → meta-skill-library-admin; bead creation → bd workflow.
    authored in the same context.
 2. **Conformance pass (A)**: mechanical checks of the brief against the
    template and the brief skill's rules — sections, tags, RB-ID citations,
-   ID permanence, changelog-vs-diff.
+   R-ID/C-ID permanence, section-4 RB-ID placement, and changelog-vs-diff.
 3. **Fidelity pass (B)**: re-extract requirements from the PRD *before*
    rereading the brief's section 2; then diff the two extractions. Flag
    silent ambiguity resolutions, presupposed decisions, unmapped PRD bullets.
@@ -39,10 +39,11 @@ skill enablement → meta-skill-library-admin; bead creation → bd workflow.
    (blocking | major | minor), evidence quote, rule cited, suggested fix.
    Every checklist ID gets a result: pass, fail, or N/A with a reason.
    Verdict: `pass` (no blocking/major), `pass-with-minor`, or `fail`.
-   Never edit the brief.
+   Never edit the brief or any prior run row.
 6. **Re-audit**: after the author fixes, re-run only the failed checks plus
    any check whose fix touched their inputs; append a new run section;
-   never rewrite prior rows.
+   never rewrite prior rows or replace the report. Prior audit runs remain
+   byte-stable; correcting an old statement means adding a new run finding.
 
 ## Rules
 - Never edit the brief, the PRD, or beads; the report is the only output.
@@ -51,7 +52,7 @@ skill enablement → meta-skill-library-admin; bead creation → bd workflow.
 - Every finding cites a checklist ID and the brief-skill rule it enforces.
 - A `confirmed` tag whose RB-ID row is missing, or whose quote doesn't match
   the log, is always blocking.
-- Delta audits always diff against the previous version; ID renumbering,
+- Delta audits always diff against the previous version; R-ID or C-ID renumbering,
   reuse, or deletion is always blocking.
 - Report only what the checks cover; general prose critique is out of scope.
 

@@ -1,17 +1,19 @@
 ---
 name: meta-skill-eng-brief
-description: Use when a PRD or customer conversation must be turned into an engineering-level brief that plans, skill selection, and task tracking derive from. Covers interview rounds with plain-language read-backs, requirement IDs with provenance tags, capability-versus-technology separation, decision log, delta re-runs, and a derivation-ready task list. Not for skill enablement (see meta-skill-library-admin); not for auditing the brief (see meta-skill-eng-review).
+description: Use when a PRD or customer conversation must be turned into an engineering-level brief that plans, skill selection, and task tracking derive from. Covers read-backs, permanent requirement/constraint IDs and provenance, capability-versus-technology separation, decision logging, delta re-runs, and derivation-ready tasks. Not for skill enablement (see meta-skill-library-admin); not for auditing the brief (see meta-skill-eng-review).
 ---
 
 # Engineering Brief Interview
 
 ## Scope
 In: PRD or customer conversation → `docs/eng-brief.md` bridge document;
-interview rounds with read-backs; requirement IDs and provenance tags;
+interview rounds with read-backs; requirement/constraint IDs and provenance tags;
 delta re-runs; derivation-ready task list.
 Out (see other skills): skill enablement → `meta-skill-library-admin`;
-task tracking → the beads (`bd`) workflow; skill authoring → library root
-`SKILL_TEMPLATE.md`; brief audit → `meta-skill-eng-review`.
+task tracking → the beads (`bd`) workflow; brief audit →
+`meta-skill-eng-review`. Skill authoring is outside this library's runtime
+scope: repository contributors follow `AGENTS.md` and
+`SKILL_TEMPLATE.md` rather than treating a brief as a skill specification.
 
 ## Inputs and artifact
 - **PRD**: a file path or pasted text. The brief defaults to
@@ -52,25 +54,29 @@ task tracking → the beads (`bd`) workflow; skill authoring → library root
    (section 9). Only items the customer agreed to may be tagged
    `confirmed`. Do not write the brief until every item is
    `explicit`/`confirmed` or parked as `open`.
-6. **Delta re-run**: re-read PRD + brief; classify every requirement
+6. **Delta re-run**: re-read PRD + brief; classify every requirement and constraint
    unchanged / new / changed / removed; re-interview only changed, new,
-   or newly-open items; append a changelog entry. Removed requirements
-   keep their ID with status `removed`.
-7. **Emit brief**: assign stable IDs `R-001`… in order of first
-   appearance; never renumber, reuse, or delete an ID. Strip the
+   or newly-open items; append a changelog entry. Removed requirements and
+   constraints keep their IDs with status `removed`.
+7. **Emit brief**: assign stable `R-001` requirement and `C-001` constraint IDs
+   in order of first appearance within each namespace; never renumber, reuse, or
+   delete an ID. A confirmed section-4 decision cites its one RB-ID in the
+   dedicated **RB-ID** column in section 4; do not duplicate that citation in
+   Rationale or the decision log. Strip the
    template's instructional comments from the delivered brief.
-8. **Derivation-ready list**: propose work items keyed to requirement
-   IDs. When an uncovered need was flagged, offer to file it as taxonomy
+8. **Derivation-ready list**: propose work items keyed to existing requirement
+   and constraint IDs. Each C-ID that is not a standalone task is referenced as
+   a task note or cross-cutting constraint. When an uncovered need was flagged, offer to file it as taxonomy
    feedback against `<subject>-skills/taxonomy.csv` (see
    meta-skill-library-admin) — an offer in text only; never write it or
    create beads yourself.
-9. **Verify**: (a) every PRD bullet maps to ≥1 requirement — as its own
-   requirement or as cited supporting evidence; (b) every requirement ID
-   appears in ≥1 derivation-ready task or is marked as needing no task
-   (exclusions, cross-cutting constraints); (c) a resolved discussion item whose
+9. **Verify**: (a) every PRD bullet maps to ≥1 requirement or constraint — as its own
+   ID or as cited supporting evidence; (b) every R-ID/C-ID appears in ≥1
+   derivation-ready task/constraint note or is marked as needing no task;
+   (c) a resolved discussion item whose
    outcome the release gate must reflect generates an "update PRD" task;
    (d) no capability term implies an open section-4 decision; (e) every
-   requirement has an ID, provenance tag, and evidence; the changelog
+   requirement and constraint has an ID, provenance tag, and evidence; the changelog
    matches this run's diff; every template section is present. After
    emitting or updating the brief, always offer to run
    `meta-skill-eng-review` on it — an offer in text only; the reviewer runs
@@ -88,7 +94,7 @@ task tracking → the beads (`bd`) workflow; skill authoring → library root
 - Never promote `assumed` → `confirmed` on the agent's own evidence; only
   a customer-confirmed read-back promotes, and a `confirmed` tag without a
   read-back-log entry is invalid.
-- Requirement IDs are permanent: never renumber, reuse, or delete. Editing
+- Requirement and constraint IDs are permanent: never renumber, reuse, or delete. Editing
   a customer-confirmed section requires a fresh read-back in the same
   session.
 - Never present an unnamed technology product as a PRD requirement; leave
@@ -101,11 +107,11 @@ task tracking → the beads (`bd`) workflow; skill authoring → library root
 ## Done when
 - Every requirement is `explicit`/`confirmed` or explicitly parked `open`,
   each with quoted evidence.
-- Every section-4 decision is `confirmed` (with an RB-ID reference),
+- Every section-4 decision is `confirmed` (with its one RB-ID in the RB-ID column),
   `agent-default` awaiting sign-off, or `open` with the customer's
   deferral recorded in the read-back log.
-- The changelog reflects this run's unchanged/new/changed/removed IDs.
-- The derivation-ready list references only existing requirement IDs.
+- The changelog reflects this run's unchanged/new/changed/removed R-IDs and C-IDs.
+- The derivation-ready list references only existing R-IDs and C-IDs.
 - The brief contains every template section, and a fresh session can
   derive plans and skill selections from it without re-asking any
   question the customer already answered or explicitly deferred.

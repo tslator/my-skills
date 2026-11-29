@@ -21,10 +21,12 @@ Definition of done:
 1. The issue's acceptance criteria are met.
 2. The project's tests, linter, and build pass (run them; report results).
 3. You did not touch files outside the scope of this issue.
+4. If commit-enabled policy applies, the single issue-scoped commit succeeded.
+   Do not claim that the issue is complete if the commit command fails.
 
 Report format — your final message must start with exactly one of:
-DONE <id> — one-paragraph summary + list of changed files
-BLOCKED <id> — one-paragraph reason + what you need to proceed
+DONE <id> — one-paragraph summary + changed files + test/commit evidence
+BLOCKED <id> — reason + required help + files or commit state left in workspace
 ```
 
 ## Notes for the orchestrator
@@ -32,3 +34,8 @@ BLOCKED <id> — one-paragraph reason + what you need to proceed
 - Keep the prompt self-contained: the worker cannot see your conversation.
 - For multi-file or risky changes, add a design note from `bd show <id>` (`.design` field) if one exists.
 - If the worker replies without the required prefix, treat it as ambiguous: read the transcript, then classify as DONE/BLOCKED yourself and note the deviation in the issue with `bd update <id> --notes=...`.
+- A `DONE` report never closes the issue. The orchestrator verifies, then applies
+  the declared git mode and closes exactly once. Commit failure is BLOCKED and the
+  claim/workspace must be preserved for repair.
+- On `BLOCKED`, report all owned partial files. The orchestrator unclaims only a
+  clean failure; partial work stays claimed and out of redispatch until resolved.

@@ -14,9 +14,15 @@ Out (see other skills): contrast and focus-visibility floor → web-frontend-pra
 2. **Pick the CSS strategy** (table below) for the project's size and record the choice in the project README so later sessions don't mix systems.
 3. **Lay out with the right primitive.** One-dimensional distribution → flexbox; two-dimensional placement → grid; document flow (single column of blocks) → neither, just margins. Never fake grid with absolute positioning or floats.
 4. **Style components, not pages.** Each UI piece (card, button, form row) gets its own scoped rule set driven by tokens; page-level CSS is only layout scaffolding.
-5. **Add dark mode as a token swap**, not a second stylesheet: redefine the color tokens under `prefers-color-scheme` (plus an optional `[data-theme="dark"]` override for a manual toggle).
+5. **Implement dark mode only when it is a stated capability.** If selected, add it
+   as a token swap, not a second stylesheet: redefine the color tokens under
+   `prefers-color-scheme` (plus an optional `[data-theme="dark"]` override for a
+   manual toggle). A light-only product records that scope and does not add a
+   partial dark theme.
 6. **Make layout responsive before typography.** Let content decide breakpoints — add one where the layout actually breaks; prefer fluid techniques (grid `auto-fit`, `clamp()`) over stacking breakpoints.
-7. **Verify**: resize from 320 px to desktop without horizontal scroll or clipped text; toggle dark mode (or emulate it in devtools) and check every surface; confirm no rule hardcodes a value that exists as a token.
+7. **Verify**: resize from 320 px to desktop without horizontal scroll or clipped
+   text; verify every supported theme (including dark mode when selected) on every
+   shared surface; confirm no rule hardcodes a value that exists as a token.
 
 ## Token layer
 ```css
@@ -61,7 +67,9 @@ Never mix ad-hoc inline `style=""` with either strategy; one-off values become t
 
 ## Rules
 - Never hardcode a color, spacing, or radius value in a component rule when a token exists; add the token instead.
-- Dark mode is required with the first styled page, not deferred; every surface color comes from a token so the swap is complete.
+- Theme support is recorded before styling. If dark mode is selected, every
+  theme-sensitive surface uses tokens and ships complete; a light-only scope must
+  not be presented as a partial dark mode.
 - Focus styles are never removed without a visible replacement (floor owned by web-frontend-practices).
 - Specificity stays flat: one class per selector; no `!important` except to defeat a third-party stylesheet, with a comment.
 - Layout never uses floats or absolute positioning except intentional overlays; flex and grid own layout.
@@ -69,6 +77,8 @@ Never mix ad-hoc inline `style=""` with either strategy; one-off values become t
 
 ## Done when
 - All colors, spacing, and type sizes used by components resolve to custom properties defined in the token layer.
-- Dark mode works via token swap under `prefers-color-scheme` (and the manual toggle if the project has one) with no second stylesheet.
+- If dark mode is supported, every shared surface works via token swap under
+  `prefers-color-scheme` (and the manual toggle if the project has one) with no
+  second stylesheet. Light-only projects mark dark-mode gates not applicable.
 - Pages reflow from 320 px to desktop with no horizontal scroll, and every breakpoint carries a comment naming what breaks.
 - The chosen CSS strategy is recorded in the README and no file mixes strategies.

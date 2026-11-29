@@ -1,7 +1,7 @@
 ---
 name: arch-diagram-workflow
-description: Use when asked to produce architecture diagrams without a fully specified plan. Orchestrates purpose, evidence model, viewpoints, tooling selection, acceptance criteria, authoring, and validation skills into a complete diagram set. Profiles: explain, review, document, generate-from-code. Not for a single known concern (use the matching skill).
-Depends-on: arch-diagram-purpose; arch-evidence-model; arch-viewpoints; arch-tooling-selection; arch-acceptance-criteria
+description: Use when asked to produce architecture diagrams without a fully specified plan. Orchestrates purpose, evidence model, viewpoints, tooling selection, acceptance criteria, authoring, and validation skills into a profile-selected diagram set. Not for a single known purpose concern (see arch-diagram-purpose).
+Depends-on: arch-diagram-purpose
 ---
 
 # Diagram Workflow Orchestrator
@@ -44,13 +44,28 @@ validation mechanics — is owned by the skills referenced below, not here.
    open assumptions.
 
 ## Profiles
-- **explain** (one-off illustration for a question): steps 1, 3, 4, 6;
-  validation limited to render check.
-- **review** (diagram already exists, critique wanted): steps 1–2, then 7
-  directly on the supplied artifact; authoring skipped.
-- **document** (durable set for the repo, default): all steps.
-- **generate-from-code** (inputs are code/schema/manifests): steps 1–5,
-  then arch-generate-from-inputs in place of step 6, then 7–8.
+`arch-diagram-purpose` is required by every profile and is the only taxonomy
+prerequisite. All other listed skills are **required or optional profile
+dependencies**, not installation prerequisites. A narrowed single-tool or
+single-notation request is **routing** to its exact owner.
+
+- **explain**: required — arch-diagram-purpose, arch-viewpoints,
+  arch-tooling-selection, the selected notation/tool skills, and
+  arch-validate-syntax-rendering. Optional — arch-evidence-model and
+  arch-export-formats when provenance or a reusable deliverable matters. Gate:
+  the selected view renders legibly and answers the stated question.
+- **review**: required — arch-diagram-purpose, arch-evidence-model, and every
+  applicable validator in step 7. No authoring or export handoff is required. Gate:
+  findings identify a violated criterion or evidence claim; no regenerated
+  artifact is claimed.
+- **document** (default): required — every workflow step, including the applicable
+  licensing, reproducible-rendering, export, docs-integration, and source-control
+  owners. Gate: every view renders, validates, and is linked from the selected
+  documentation surface.
+- **generate-from-code**: required — steps 1–5,
+  arch-generate-from-inputs instead of manual authoring, every applicable step-7
+  validator, and step-8 delivery skills. Gate: each generated claim traces to
+  supplied code/config and passes the durable-set checks.
 
 ## Rules
 - Never inline notation or tool syntax owned by a sub-skill in this skill
@@ -58,11 +73,11 @@ validation mechanics — is owned by the skills referenced below, not here.
 - Never skip step 2 in document/generate-from-code profiles; unverified
   sets fail step 7 anyway.
 - Never run more views than the question needs (step 3 is a budget).
-- If a referenced sub-skill is not installed, perform its step from your own
-  knowledge and flag the gap in the report.
+- If a required profile skill is unavailable, stop at that handoff and report the
+  blocked profile. Do not silently recreate its owned syntax or semantics.
 
 ## Done when
-- Every produced view traces to a viewpoint choice and an acceptance
-  criterion, and passes the validation checks the profile requires.
+- Every produced view traces to the viewpoint choices and acceptance criteria
+  required by the profile and passes that profile's validation checks.
 - The report lists views created, evidence gaps, and remaining assumptions
-  with confirmation paths.
+  with confirmation paths, plus blocked or not-applicable handoffs.

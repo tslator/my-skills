@@ -1,6 +1,6 @@
 ---
 name: arch-d2
-description: Use when writing D2 source for declarative architecture views. Covers containers, labeled connections, and selecting only free/open-source layout engines and extensions. Not for notation semantics (see the matching notation skill), version pinning of the toolchain (see arch-reproducible-rendering).
+description: Use when writing D2 source for declarative architecture views. Covers containers, labeled connections, and selecting only free/open-source layout engines and extensions. Not for notation semantic validation (see arch-validate-notation-semantics), version pinning of the toolchain (see arch-reproducible-rendering).
 ---
 
 # Author and Render D2 Diagrams
@@ -8,8 +8,8 @@ description: Use when writing D2 source for declarative architecture views. Cove
 ## Scope
 In: D2 (declarative diagramming) source for architecture views — nested
 containers, labeled connections, icon/shape styling.
-Out (see other skills): what elements and arrows *mean* → the matching
-notation skill; Graphviz DOT mechanics → `arch-graphviz`; PlantUML UML
+Out (see other skills): semantic validation of elements and arrows →
+`arch-validate-notation-semantics`; Graphviz DOT mechanics → `arch-graphviz`; PlantUML UML
 syntax → `arch-plantuml`; toolchain pinning → `arch-reproducible-rendering`.
 
 ## Workflow

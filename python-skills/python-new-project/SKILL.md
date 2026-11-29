@@ -1,6 +1,6 @@
 ---
 name: python-new-project
-description: Use when the user asks to create a new Python project without narrowing scope. Orchestrates python-project-setup, python-dependency-management, python-code-quality, python-type-annotations, python-unit-testing, python-ci-cd, and python-documentation into a complete project. Not for a single concern (use the matching individual skill) or for layout/environment work on an existing project (see python-project-setup).
+description: Use when the user asks to create a new Python project without narrowing scope. Orchestrates project setup, dependencies, quality, typing, testing, CI, and docs into a profile-selected complete project. Not for layout/environment work on an existing project (see python-project-setup).
 ---
 
 # Python New Project (Orchestrator)
@@ -13,7 +13,10 @@ Out (see sub-skills): all content detail — layout, tool choices, configs, test
 1. **Collect inputs once**: project type, name, Python version, host/CI platform, license. Infer what can be inferred; ask for the rest in a single round.
    - Defaults when unanswered: Python version → python-project-setup's version rule; CI platform → GitHub Actions; license → ask once for libraries, omit for private applications.
    - Sub-skills must not re-ask inputs collected here.
-2. **Apply skills in order** (tools are owned by each sub-skill; this list names skills only):
+2. **Select a profile** from the table below. A handoff is **required** when the
+   profile names it, **optional** only when its condition is true, and **routing**
+   when the request belongs to one narrowed owner.
+3. **Apply selected skills in order** (tools are owned by each skill):
    1. python-project-setup
    2. python-dependency-management
    3. python-code-quality
@@ -21,22 +24,36 @@ Out (see sub-skills): all content detail — layout, tool choices, configs, test
    5. python-unit-testing
    6. python-ci-cd
    7. python-documentation
-   8. python-logging-and-observability (optional, by project type)
+   8. python-logging-and-observability (optional, for a long-running service)
    Ordering rationale: quality, typing, and testing precede CI so the pipeline only references tools that exist locally and already pass.
-3. **Verify**: fresh clone → documented setup commands → lint, type-check, and tests pass → CI config validates against the installed tools.
-4. **Report** what was created and which optional skills were skipped.
+4. **Verify only the selected profile's gates**: run the documented setup command;
+   run each configured lint, type-check, and test command owned by that profile;
+   validate CI only when python-ci-cd is required. Excluded capabilities are not
+   applicable; do not invent a gate for them.
+5. **Report** created artifacts, optional outcomes, unavailable skills, and any gate
+   that cannot run with its reason.
 
 ## Profiles
-- minimal: steps 1–2 only (script/prototype: step 1 alone is acceptable, inline script metadata allowed).
-- standard: steps 1–5.
-- full (default for "new project"): steps 1–7; add step 8 for services; for libraries steps 6–7 are mandatory and step 8 is optional.
+| Profile | Required skills and gates | Optional skills |
+|---|---|---|
+| `minimal` | python-project-setup, python-dependency-management; setup succeeds | python-code-quality for a maintainable script rather than a throwaway |
+| `standard` | minimal plus python-code-quality, python-type-annotations, python-unit-testing; configured lint/type/test commands pass | python-ci-cd, python-documentation |
+| `full` (default) | all standard skills plus python-ci-cd and python-documentation; local commands and CI agree | python-logging-and-observability for a service |
+
+Routing: existing-project environment work goes to python-project-setup. A narrowed
+request goes directly to the owner of the requested concern. A missing selected
+skill blocks at that boundary; the orchestrator does not inline the owner's work.
 
 ## Rules
 - Never inline content owned by a sub-skill (tool names, config snippets, command flags) in this skill or in the generated project beyond what the sub-skills prescribe.
 - Inputs collected in step 1 are never re-asked by sub-skills.
-- If a referenced sub-skill is not installed, perform its step from your own knowledge and flag the gap in the report.
+- If a required or selected-optional skill is unavailable, stop at that ownership
+  boundary, report the blocked handoff, and continue only independent work.
 
 ## Done when
-- A fresh clone completes setup with the documented commands, and lint, type-check, and tests pass.
-- CI config exists and references only tools actually configured in the project.
-- The report lists every created artifact and every skipped optional skill with its reason.
+- A fresh clone completes setup with the documented commands.
+- Every gate required by the selected profile passes; excluded gates are explicitly
+  reported as not applicable rather than invented.
+- CI, when selected, references only tools actually configured in the project.
+- The report names the profile, every created artifact, every optional outcome, and
+  any blocked handoff.

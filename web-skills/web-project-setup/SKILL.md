@@ -38,7 +38,7 @@ project/
 | Stack | Dev command | Reload behavior |
 |---|---|---|
 | Flask | `flask --app app run --debug` | auto-reload on Python change |
-| FastAPI/uvicorn | `uvicorn app.main:reload` | auto-reload on Python change |
+| FastAPI/uvicorn | `uvicorn app.main:app --reload` | auto-reload on Python change |
 | Go | `go run ./cmd/web` (or air) | rerun on change; air for watch mode |
 | Rails | `bin/rails server` | eager reload of changed files |
 

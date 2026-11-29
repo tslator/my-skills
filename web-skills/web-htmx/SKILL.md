@@ -17,7 +17,11 @@ Out (see other skills): HTML fragment rendering → web-templating; client-only 
 3. **Set target and swap explicitly.** Pair every request attribute with an intentional `hx-target` and `hx-swap` (table below); never rely on the default `innerHTML`-into-self for non-obvious layouts.
 4. **Return fragments, not JSON.** The endpoint renders the same partial used on full page load (see web-templating): requests without `HX-Request` render the full shell, htmx requests render the fragment only.
 5. **Signal state.** Attach `hx-indicator` to every swap with visible latency; use `hx-disable` during submit to block double posts.
-6. **Trigger deliberately.** Default events suit clicks and submits; use `load`, `revealed`, `keyup changed delay:500ms`, or `every:Ns` only when the interaction demands it — polling is the last resort, prefer SSE.
+6. **Trigger deliberately.** Default events suit clicks and submits; use `load`,
+   `revealed`, `keyup changed delay:500ms`, or `every:Ns` only when the interaction
+   demands it. Polling is appropriate for low-frequency, low-stakes freshness when
+   a persistent stream adds no value; route the transport decision to
+   web-realtime-updates when freshness requires push.
 7. **Verify**: enable the event log (`htmx.logAll()` in dev) and confirm request URL, target, swap, and status for each interaction in the browser.
 
 ## Swap strategy selection
@@ -57,7 +61,9 @@ Transport selection, reconnect, and backpressure live in web-realtime-updates.
 ## Rules
 - Never return JSON to an htmx request; the swap contract is an HTML fragment (or 204/4xx).
 - Every `hx-swap` choice is explicit where the default target would surprise; `outerHTML` targets always carry an id.
-- Polling intervals are ≥ 10 s and justified in a comment; prefer SSE when the server can push.
+- Polling intervals derive from acceptable staleness and server load and carry a
+  justification; SSE is preferred only when the freshness or push requirement
+  warrants its connection cost.
 - Forms keep working with JS disabled: real `action`/`method` attributes under `hx-boost` or alongside hx verbs.
 - Do not re-swap focus- or scroll-sensitive regions without `scroll:`/`show:` modifiers or `hx-preserve`.
 

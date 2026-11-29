@@ -1,6 +1,6 @@
 ---
 name: arch-tooling-selection
-description: Use when choosing a diagram notation or tool, or when the free/open-source-only constraint must be applied. Covers matching semantics, editing, automation, and output requirements to free/open-source tools and excluding proprietary free tiers, trials, and paid-only extensions. Not for operating a chosen tool (see the matching tool skill), per-asset license auditing (see arch-asset-licensing).
+description: Use when choosing a diagram notation or tool, or when the free/open-source-only constraint must be applied. Covers matching semantics, editing, automation, and output requirements to free/open-source tools and excluding proprietary free tiers, trials, and paid-only extensions. Not for operating a chosen tool (see arch-mermaid-flowcharts, arch-plantuml, arch-graphviz, arch-d2, arch-diagrams-net, arch-excalidraw, arch-archimate-archi, arch-umlet-authoring), per-asset license auditing (see arch-asset-licensing).
 ---
 
 # Select Notation and Free/Open-Source Tooling
@@ -8,8 +8,8 @@ description: Use when choosing a diagram notation or tool, or when the free/open
 ## Scope
 In: the purpose brief, viewpoint set, and delivery constraints; the output is a
 notation plus tool per diagram, with a stated reason.
-Out (see other skills): using the chosen tool → the matching tool skill
-(`arch-mermaid-flowcharts`, `arch-plantuml`, `arch-graphviz`, `arch-d2`,
+Out (see other skills): using the chosen tool → `arch-mermaid-flowcharts`,
+`arch-plantuml`, `arch-graphviz`, `arch-d2`,
 `arch-diagrams-net`, `arch-excalidraw`, `arch-archimate-archi`,
 `arch-umlet-authoring`); license auditing of added assets →
 `arch-asset-licensing`; renderer environment build-out →

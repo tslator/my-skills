@@ -1,6 +1,6 @@
 # Skill Library Quality Improvement Plan
 
-Status: proposed 2026-11-29. Source: repository-wide skill content review.
+Status: implemented 2026-11-29. Source: repository-wide skill content review.
 
 ## Goal
 

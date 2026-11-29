@@ -10,8 +10,9 @@ In: making the diagram toolchain render with no network egress — air-gapped
 builds, regulated environments, and confidential architecture that must not
 reach third-party services.
 Out (see other skills): version pinning strategy → `arch-reproducible-rendering`;
-license review of assets → `arch-asset-licensing`; per-tool commands → the
-matching tool skill.
+license review of assets → `arch-asset-licensing`; per-tool commands →
+`arch-mermaid-rendering`, `arch-plantuml`, `arch-graphviz`, `arch-d2`, and
+`arch-umlet-rendering`.
 
 ## Workflow
 1. **Audit current egress first.** Run the render pipeline with network

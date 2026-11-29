@@ -14,7 +14,9 @@ A subject area is any top-level `<subject>-skills/` folder containing a
 - the `Depends-on` graph is a DAG (a cycle means bidirectional routing
   references leaked into what should be true prerequisites);
 - taxonomy rows and skill directories are in sync (rows with Status "planned"
-  may not have a directory yet).
+  may not have a directory yet);
+- Not-for descriptions do not use generic owner phrases, and any frontmatter
+  `Depends-on` list resolves in the same area and matches its taxonomy row.
 
 Exit code 0 means all checks pass.
 """
@@ -34,6 +36,11 @@ ORCHESTRATORS = {"python-new-project", "web-new-project", "fleet-orchestrator", 
 IGNORE_TOKENS = {"python-docx", "c-skills", "c-ares", "arch-skills"}
 
 MIN_LINES, MAX_LINES = 60, 120
+GENERIC_OWNER_RE = re.compile(
+    r"\b(?:the |a |an )?(?:matching|appropriate|relevant) "
+    r"(?:(?:notation|tool|individual) )?skills?\b",
+    re.IGNORECASE,
+)
 
 
 def parse_frontmatter(text: str) -> dict | None:
@@ -95,7 +102,20 @@ def find_cycles(graph: dict[str, list[str]]) -> list[list[str]]:
     return cycles
 
 
-def check_area(area: Path, errors: list[str]) -> None:
+def parse_dependencies(value: str) -> list[str]:
+    return [item.strip() for item in value.split(";") if item.strip()]
+
+
+def check_routing_owner(label: str, description: str, errors: list[str]) -> None:
+    _, separator, exclusions = description.partition("Not for ")
+    if separator and GENERIC_OWNER_RE.search(exclusions):
+        errors.append(
+            f"{label}: generic owner phrase in Not for clause; "
+            "name the exact owning slug or mark the concern out of scope"
+        )
+
+
+def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
     subject = area.name[: -len("-skills")]
     prefix = subject + "-"
     taxonomy = area / "taxonomy.csv"
@@ -103,8 +123,10 @@ def check_area(area: Path, errors: list[str]) -> None:
         errors.append(f"{area.name}: missing taxonomy.csv")
         return
 
-    rows = list(csv.DictReader(taxonomy.open()))
+    with taxonomy.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
     csv_slugs = {r["Slug"] for r in rows}
+    rows_by_slug = {row["Slug"]: row for row in rows}
     dirs = {d.name for d in area.iterdir() if d.is_dir() and (d / "SKILL.md").is_file()}
 
     for slug in sorted(dirs - csv_slugs):
@@ -124,29 +146,49 @@ def check_area(area: Path, errors: list[str]) -> None:
 
         fm = parse_frontmatter(text)
         if fm is None:
-            errors.append(f"{path.relative_to(ROOT)}: missing frontmatter")
+            errors.append(f"{path.relative_to(root)}: missing frontmatter")
             continue
         if fm.get("name") != slug:
             errors.append(
-                f"{path.relative_to(ROOT)}: frontmatter name "
+                f"{path.relative_to(root)}: frontmatter name "
                 f"'{fm.get('name')}' != directory name"
             )
         if not slug.startswith(prefix):
-            errors.append(f"{path.relative_to(ROOT)}: slug lacks '{prefix}' prefix")
+            errors.append(f"{path.relative_to(root)}: slug lacks '{prefix}' prefix")
 
         desc = fm.get("description", "")
+        relative_path = path.relative_to(root)
+        check_routing_owner(str(relative_path), desc, errors)
         fragments = ["Use when "]
         if slug not in ORCHESTRATORS:
             fragments += [". Covers ", ". Not for "]
         for fragment in fragments:
             if fragment not in f"{desc}.":
                 errors.append(
-                    f"{path.relative_to(ROOT)}: description missing '{fragment.strip()}' clause"
+                    f"{relative_path}: description missing '{fragment.strip()}' clause"
                 )
 
         n = len(lines)
         if slug not in ORCHESTRATORS and not MIN_LINES <= n <= MAX_LINES:
-            errors.append(f"{path.relative_to(ROOT)}: {n} lines, expected {MIN_LINES}-{MAX_LINES}")
+            errors.append(f"{relative_path}: {n} lines, expected {MIN_LINES}-{MAX_LINES}")
+
+        if "Depends-on" in fm:
+            frontmatter_deps = parse_dependencies(fm["Depends-on"])
+            for dep in frontmatter_deps:
+                if dep not in csv_slugs:
+                    errors.append(
+                        f"{relative_path}: frontmatter Depends-on unknown slug '{dep}'"
+                    )
+            # A missing taxonomy row is reported above; only compare when it exists.
+            if slug in rows_by_slug:
+                taxonomy_deps = parse_dependencies(
+                    rows_by_slug[slug].get("Depends-on", "")
+                )
+                if set(frontmatter_deps) != set(taxonomy_deps):
+                    errors.append(
+                        f"{relative_path}: frontmatter Depends-on does not match "
+                        f"taxonomy.csv ({'; '.join(taxonomy_deps) or 'none'})"
+                    )
 
         for lineno, line in enumerate(lines, 1):
             for m in slug_re.finditer(line):
@@ -160,10 +202,15 @@ def check_area(area: Path, errors: list[str]) -> None:
                     continue
                 if ref not in csv_slugs:
                     errors.append(
-                        f"{path.relative_to(ROOT)}:{lineno}: unresolved reference '{ref}'"
+                        f"{relative_path}:{lineno}: unresolved reference '{ref}'"
                     )
 
     for row in rows:
+        check_routing_owner(
+            f"{area.name}/taxonomy.csv:{row['Slug']}",
+            row.get("Brief description", ""),
+            errors,
+        )
         deps = row.get("Depends-on", "").strip()
         for dep in (d.strip() for d in deps.split(";")):
             if dep and dep not in csv_slugs:

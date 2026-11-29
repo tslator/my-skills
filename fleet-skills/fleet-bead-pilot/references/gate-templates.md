@@ -6,8 +6,9 @@ gates unless a gate says otherwise:
 
 - **affirmative** (`approved` / `yes` / `go`) → advance to the next step
 - **edits or questions** → answer or adjust within the current step, then re-gate
-- **`stop` / `abort`** → leave the bead claimed and `in_progress`, report its
-  state, exit the loop
+- **`stop` / `abort`** → close the worker, leave the bead open, report its claim
+  and workspace state, and exit the loop. Retain the claim when partial files or
+  a commit state need handoff; unclaim only a clean workspace.
 
 ## Gate 1 — explain-and-approve
 
@@ -47,14 +48,18 @@ re-present Gate 2.
 
 Ask after writing the one-paragraph summary.
 
-> **Gate 3 — approve `<id>` for close & commit?**
+> **Gate 3 — approve `<id>` for completion?**
 > Summary: <what changed, why, test evidence, deviations>
-> Commit plan: `<type>: <message> (<id>)`, staged files: <list>
+> Git mode: <conservative — close with changes uncommitted | commit-enabled>
+> Commit plan (commit-enabled only): `<type>: <message> (<id>)`, staged files: <list>
 
 Options: `approved` · `revise` · `stop`
 
-Gate-specific handling: approval authorizes exactly one close + one commit for
-this bead. Rejection → return to implementation, then re-gate 2 and 3.
+Gate-specific handling: approval authorizes the selected final transition. In
+commit-enabled mode, commit first; a failed commit leaves the bead claimed and
+open, and the workspace/worker remains available for repair. Close only after
+successful verification and commit, exactly once. Conservative mode closes
+without a commit. Rejection → return to implementation, then re-gate 2 and 3.
 
 ## Loop-continue
 

@@ -11,23 +11,38 @@ Out (see other skills): hx attributes, swaps, and response conventions → web-h
 
 ## Workflow
 1. **Confirm the need for push.** Live updates are justified when data changes without user action (auctions, notifications, collaborative state). If updates only follow user actions, a plain htmx request round-trip is enough — see web-htmx.
-2. **Pick the transport** with the decision table below; default to SSE. Choose WebSocket only when the browser must *send* continuously, not just receive.
+2. **Pick the transport** with the decision table below. Default to SSE for
+   server-only, at-least-current-state updates. Choose WebSocket for sustained
+   bidirectional traffic when the browser's send cadence and protocol needs justify
+   upgrade complexity. Keep request/response or polling for infrequent or
+   low-stakes refreshes.
 3. **Wire the extension** (below) on the element that receives updates; the server pushes HTML fragments, so swap semantics stay identical to a normal htmx response.
 4. **Define resilience**: rely on the extension's automatic reconnect, add a server heartbeat to detect dead connections, and cap backoff. Record the chosen intervals in the README.
-5. **Keep a polling fallback** where SSE/WebSocket may be blocked (locked-down proxies, old enterprise proxies) — degrade to `hx-trigger="every:Ns"` with N ≥ 10.
-6. **Verify**: open the page, kill the server, restart it, and confirm the client reconnects and the region updates without a manual reload; watch the Network tab for heartbeat cadence.
+5. **Choose degradation explicitly.** A fallback to polling is required only when the
+   service must remain usable behind environments that block the selected push
+   transport. Otherwise report the unsupported environment and fail visibly. When a
+   fallback is required, choose an interval from freshness, load, and server cost;
+   poll a visible region rather than by default.
+6. **Verify the selected contract**: for push, kill/restart the server and confirm
+   the documented reconnect or resync behavior; for polling, verify interval,
+   visibility, and staleness; watch only the heartbeats that this deployment uses.
 
 ## SSE vs WebSocket selection
 | Criterion | SSE | WebSocket |
 |---|---|---|
 | Direction | server → client only | bidirectional |
 | Protocol | plain HTTP/1.1 or HTTP/2, text only | separate `ws://`/`wss://` upgrade, binary or text |
-| Reconnect | built into the browser `EventSource` (auto, with `Last-Event-ID` resume) | manual: implement backoff + state resync |
+| Reconnect | browser `EventSource` reconnects and may send `Last-Event-ID` when it resumes | manual: implement backoff and state resync |
 | Infra friction | passes through proxies/CDNs like normal HTTP | needs upgrade support; sticky sessions or a fan-out layer |
 | Connection limit (HTTP/1.1) | 6 per origin — budget them | 1 carries many topics |
-| Use for | notifications, live lists, progress, dashboards | chat, collaboration cursors, games, frequent client sends |
+| Use for | notifications, live lists, progress, dashboards | games and sustained bidirectional chat/cursors/controls |
 
-Decision rule: server-only updates → SSE; continuous client sends → WebSocket; anything else → no push at all (request round-trip or polling).
+Default: server-only updates that need freshness → SSE; low-frequency or
+low-stakes updates may use polling; sustained client-to-server traffic plus push →
+WebSocket. Chat that submits occasional messages can remain HTTP forms/htmx plus
+SSE; collaboration does not imply WebSocket until its actual send frequency and
+latency target do. If push cannot meet the requirements, use request/response or
+state resync and document the unsupported guarantee.
 
 ## htmx extensions
 ```html
@@ -45,25 +60,42 @@ Decision rule: server-only updates → SSE; continuous client sends → WebSocke
 - Auth: cookies ride automatically on same-origin SSE; for token auth use the `sse` extension's connect URL with a short-lived token in the query string — never a long-lived secret in a URL (see web-frontend-security).
 
 ## Reconnect and heartbeat
-- SSE: `EventSource` reconnects automatically with a server-controlled delay (`retry: 3000`); emit `id:` on every event so the browser resumes with `Last-Event-ID` and no messages are lost.
+- SSE: `EventSource` reconnects automatically with a server-controlled delay
+  (`retry: 3000`). If the product requires resumable events, assign durable event
+  IDs and retain enough server history to replay after `Last-Event-ID`; then test
+  the replay window. IDs alone do not provide storage, ordering, exactly-once
+  delivery, or lossless recovery. If retention is not provided, resync the current
+  state after reconnect and state that missed events are not replayed.
 - WebSocket: reconnect with exponential backoff (1 s → 2 s → 4 s … capped at 30 s, plus jitter) and resynchronize state with a normal htmx GET after reconnect — never assume missed messages are replayed.
-- Heartbeat: server comment line `: ping\n\n` (SSE) or a ping frame every 15–30 s; client treats two missed heartbeats as a dead connection and forces reconnect. Without heartbeats, idle proxies silently drop streams.
+- Heartbeat: use a server comment line (SSE) or transport ping when the deployment's
+  idle-proxy timeout or stale-state requirements need it; choose cadence and missed
+  beat threshold from that timeout. A long-lived stream without heartbeat
+  verification can look alive while stale, so either prove the proxy/transport
+  behavior or add the heartbeat and recovery path.
 - Show staleness honestly: attach `hx-indicator`-style state to the live region so a dropped connection is visible, not a frozen panel.
 
 ## Polling as fallback
-- Use `hx-trigger="every:30s"` (minimum 10 s, justified in a comment) when push is blocked or the update is low-stakes (counts, "posted N min ago").
+- Use `hx-trigger="every:30s"` as an initial example, not a universal interval, when
+  push is blocked or the update is low-stakes (counts, "posted N min ago"). Derive
+  the interval from acceptable staleness and server load; record the reason.
 - Poll only visible regions: pause with `hx-trigger="every:30s, from:visible"` semantics or stop polling when the tab is hidden.
 - Polling is the degradation target, not the design: if you write `every:`, note in a comment why SSE/WebSocket was rejected.
 
 ## Rules
-- Never open a WebSocket for server-only updates; use SSE.
-- Every live connection has a heartbeat and a reconnect path that resyncs state via a normal GET.
-- Reconnect backoff is capped (≤ 30 s) and jittered; no tight reconnect loops.
-- Polling intervals are ≥ 10 s, scoped to visible content, and carry a comment justifying the absence of push.
+- Prefer SSE for server-only updates, but allow request/response or polling when
+  there is no freshness need that justifies a persistent connection.
+- A live-connection design states its heartbeat/reconnect contract and, after
+  disconnect, either replays retained events or resynchronizes current state.
+- Reconnect backoff is capped and jittered; choose the cap from recovery latency
+  and server load rather than assuming 30 seconds for every application.
+- Polling intervals derive from freshness/load requirements, are scoped to visible
+  content when possible, and record why polling was selected.
 - Pushed payloads are HTML fragments from the same partials as page load (see web-templating); never JSON rendered client-side.
 
 ## Done when
 - Transport choice matches the decision table and is recorded in the README with heartbeat/reconnect intervals.
-- Kill-and-restart test passes: the region reconnects and updates without a manual reload.
-- Heartbeat observed on the wire; dead connections surface as visible stale state, not silence.
-- Polling fallback (where used) is ≥ 10 s, visibility-scoped, and justified in a comment.
+- Kill-and-restart verification passes for the chosen guarantee: resumable events
+  replay within the stated window, or the current state is resynchronized.
+- Heartbeats, if required, are observed on the wire and dead connections surface
+  as stale; deployments without heartbeats record why idle detection is sufficient.
+- Polling (where used) matches the documented interval/load policy and is visibility-scoped when applicable.

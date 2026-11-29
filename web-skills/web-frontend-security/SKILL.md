@@ -12,7 +12,7 @@ Out (see other skills): htmx attribute mechanics and swap conventions → web-ht
 ## Workflow
 1. **Inventory trust boundaries first.** List every place server-rendered or swapped HTML includes user data (comments, usernames, htmx fragments). Each one is an XSS candidate reviewed in step 4.
 2. **Wire CSRF.** Server issues a per-session token; templates render it in a hidden form field and expose it to htmx via `hx-headers` on a stable ancestor (snippet below). The server rejects state-changing requests without a matching token.
-3. **Deploy CSP in report-only**, fix violations until the report stream is clean, then enforce with `Content-Security-Policy`. Start from the strict policy below; widen only with a recorded justification.
+3. **Deploy CSP in report-only**, fix violations until the report stream is clean, then enforce with `Content-Security-Policy`. Start from the strict production target below. Where legacy inline style or script behavior blocks rollout, use the separately labeled temporary compatibility posture only in `Content-Security-Policy-Report-Only`; record an owner and removal date, and replace each inline use with an external file, a per-response nonce, or a known source hash before enforcement. Do not weaken the enforced production policy just to preserve inline code.
 4. **Review swap targets and hx attributes.** Any element whose content is replaced by an htmx swap must receive only server-escaped fragments; scan templates for user data interpolated into `hx-vals`, `hx-attrs`, or URLs (table below).
 5. **Set cookie flags** on every cookie the app sets (table below), and verify with devtools → Application → Cookies.
 6. **Add the remaining response headers** (table below) at the framework or reverse-proxy layer so no route can forget them.
@@ -62,23 +62,23 @@ Never widen a cookie's `Domain` beyond what is needed (`example.com` when `www.e
 
 ```
 Content-Security-Policy: default-src 'self'; script-src 'self';
-  style-src 'self' 'unsafe-inline'; img-src 'self' data:;
+  style-src 'self'; img-src 'self' data:;
   connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'
 ```
-- No `unsafe-inline` for scripts and no `unsafe-eval` — htmx works without them; inline `style-src` is the pragmatic default until styles move to files (web-styling).
+- This is the strict production target: no `unsafe-inline` or `unsafe-eval`. Prefer external files; when a specific framework or server-rendered element requires inline code, use a fresh per-response nonce for executable scripts or a reviewed hash for a fixed source, and test the exact CSP in each supported browser. A report-only compatibility posture may temporarily include `'unsafe-inline'` in `style-src` while violations are measured, but it is not an enforced production baseline and must be removed on schedule.
 - `form-action 'self'` and `base-uri 'self'` close the two headers attackers add via injected markup.
 - If htmx's SSE/WebSocket extensions are used (web-realtime-updates), add their origins to `connect-src` explicitly — never with `*`.
 
 ## Rules
 - Never place secrets, tokens, or user data in `hx-vals`, `hx-attrs`, or any DOM-readable attribute; attributes are public.
 - Never disable or bypass CSRF checks for htmx routes; they mutate state and are checked exactly like form posts.
-- Never ship `unsafe-inline` scripts, `unsafe-eval`, or wildcard `connect-src`/`default-src` in an enforced CSP.
+- Never ship `unsafe-inline`, `unsafe-eval`, or wildcard `connect-src`/`default-src` in an enforced production CSP. Temporary compatibility exceptions stay report-only with an owner and removal date.
 - Every cookie is created with explicit flags; a cookie without `Secure` never ships, and auth cookies are always `HttpOnly`.
 - Security headers are set centrally (middleware or proxy) so routes cannot opt out; per-route exceptions need a written justification.
 - Swap endpoints render only escaped fragments (web-templating escaping policy); a client-side HTML assembly from JSON is a review reject.
 
 ## Done when
-- Enforced CSP (post report-only burn-in) blocks inline script, and the console shows no violations on core pages.
+- Enforced CSP (post report-only burn-in) matches the strict target, blocks inline script by default, and the console shows no unexpected violations on core pages. Any nonce/hash exception is limited and documented.
 - State-changing requests without a valid CSRF token are rejected with 4xx, for both htmx headers and form fields.
 - The XSS probe renders inert in every swap surface, and no template interpolates user data into hx attributes.
 - All cookies show the required flags in devtools, and every response carries the header table above.

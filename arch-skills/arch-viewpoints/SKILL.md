@@ -11,7 +11,8 @@ evidence model; the output is a named set of viewpoints, one abstraction level
 per diagram.
 Out (see other skills): tool and notation choice → `arch-tooling-selection`;
 splitting one overloaded diagram into linked views → `arch-large-diagrams`;
-authoring the chosen view → the matching notation skill.
+authoring the chosen view → `arch-diagram-workflow`, which delegates to the
+viewpoint-specific notation owner.
 
 ## Workflow
 1. **Map the decision to viewpoints.** Use the table below; select the minimum

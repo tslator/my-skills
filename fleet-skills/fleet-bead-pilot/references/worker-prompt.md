@@ -21,7 +21,7 @@ Context:
 - Working directory: <cwd>
 - Project conventions: read AGENTS.md (and bd prime output) before changing anything.
 - Git policy: do NOT commit, stage, amend, or push anything. Leave changes in the
-  working tree; the pilot handles close & commit after user approval.
+  working tree; the pilot handles the approved close or commit transition.
 - Do not claim, close, or modify any beads issue. Your issue is already claimed
   and assigned to you.
 
@@ -33,7 +33,7 @@ Definition of done:
 
 Report format — your final message must start with exactly one of:
 DONE <id> — one-paragraph summary + list of changed files + test commands and results
-BLOCKED <id> — one-paragraph reason + what you need to proceed
+BLOCKED <id> — reason + required help + files left in the workspace, if any
 ```
 
 ## Notes for the pilot
@@ -47,3 +47,7 @@ BLOCKED <id> — one-paragraph reason + what you need to proceed
   format."
 - The worker's report is an input to your verification, not a substitute for
   it: always run `git diff --stat` and the quality gates yourself before Gate 2.
+- `DONE` is not a close transition. The bead remains claimed and `in_progress`
+  through verification and any approved commit. A blocked worker with partial
+  files leaves the bead claimed; a clean blocked worker may be unclaimed with
+  notes.

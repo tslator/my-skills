@@ -33,7 +33,7 @@ Out (see other skills): htmx mechanics → web-htmx; client-side state patterns 
 ## Accessibility baseline (floor, not goal)
 - Every interactive element is focusable and keyboard-operable; a visible focus style is never removed without a replacement.
 - Images carry alt text (or `alt=""` when decorative); icon-only buttons get `aria-label`.
-- Dynamic updates announce via `aria-live` on the swap region (htmx sets this for `hx-indicator` regions; verify per case).
+- Dynamic content that users must hear is announced through a persistent live-region container (for example `role="status"`/implicit `aria-live="polite"`, or a deliberate `aria-live="assertive"` only for urgent interruption) that exists before the htmx update. Choose the politeness level and atomic behavior for the message, update its text rather than requiring assistive technology to infer that a swap occurred, and avoid making every visual swap a live region. htmx swap and indicator behavior does not create an accessible announcement automatically. Verify the flow with the supported screen readers/assistive technology and a keyboard-only pass.
 - Body-text contrast ≥ 4.5:1; color is never the only signal.
 
 ## Anti-patterns (reject in review)
@@ -57,9 +57,9 @@ Approved libraries: htmx (CDN). Anything else needs a README change here.
 - Never adopt tier 4 for a form-and-link workflow; exceeding the recorded tier requires a written justification.
 - No new JS library or build step without a named requirement recorded in the README.
 - Never ship a control that does nothing when JS fails; degrade to a form/link round-trip.
-- The accessibility floor above is blocking, not advisory: keyboard operability and labels ship with the feature.
+- The accessibility floor above is blocking, not advisory: keyboard operability, labels, and required live-region behavior ship with the feature.
 
 ## Done when
 - The interactivity tier is recorded in the project README and every page complies.
-- The core workflow passes the JS-disabled, keyboard-only, and landmark/label checks.
+- The core workflow passes the JS-disabled, keyboard-only, and landmark/label checks; required dynamic announcements are verified with assistive technology, not inferred from DOM attributes alone.
 - JS payload matches the budget: no unexplained libraries, no build step unless justified.

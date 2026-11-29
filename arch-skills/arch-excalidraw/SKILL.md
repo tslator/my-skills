@@ -1,6 +1,6 @@
 ---
 name: arch-excalidraw
-description: Use when an exploratory hand-drawn-style architecture sketch is needed in Excalidraw. Covers retaining editable source and labeling informal notation explicitly. Not for formal notation compliance (see the matching notation skill), precise topology (see arch-diagrams-net).
+description: Use when an exploratory hand-drawn-style architecture sketch is needed in Excalidraw. Covers retaining editable source and labeling informal notation explicitly. Not for formal notation validation (see arch-validate-notation-semantics), precise topology (see arch-diagrams-net).
 ---
 
 # Create Excalidraw Architecture Sketches
@@ -9,8 +9,8 @@ description: Use when an exploratory hand-drawn-style architecture sketch is nee
 In: exploratory, disposable-by-design architecture sketches — whiteboarding a
 boundary question, comparing two designs, illustrating a talk — created in
 the open-source Excalidraw editor.
-Out (see other skills): formal, notation-compliant diagrams → the matching
-notation skill; precise, maintained topology → `arch-diagrams-net`; text-
+Out (see other skills): formal notation validation → `arch-validate-notation-semantics`;
+formal view authoring → `arch-diagram-workflow`; precise, maintained topology → `arch-diagrams-net`; text-
 source reproducibility → `arch-mermaid-flowcharts`, `arch-d2`.
 
 ## Workflow

@@ -18,8 +18,14 @@ Out (see other skills): utility-vs-component strategy choice and general CSS arc
 3. **Define the token layer in `@theme`** before styling pages (Token layer below). This replaces the hand-written `:root` custom-property layer from web-styling — Tailwind exposes every `@theme` variable as a CSS custom property automatically.
 4. **Style markup with utilities**; express responsive/state behavior as variants (Variants below). Content detection is automatic; add `@source` only when classes live where Tailwind cannot see them (vendored UI package, templates outside the project root).
 5. **Extract repeated patterns in promotion order**: template partial/component first, then `@utility`, `@apply` only as last resort (Extraction policy below).
-6. **Wire dark mode**: the default `dark:` variant follows `prefers-color-scheme`; add the `@custom-variant` override only when the project needs a manual toggle.
-7. **Verify**: run the build; grep markup for bracketed arbitrary values that repeat (`-\[` pattern) and promote them to tokens; resize 320 px → desktop; toggle dark mode and confirm every light-mode surface utility has a `dark:` counterpart.
+6. **Wire dark mode only when selected**: the default `dark:` variant follows
+   `prefers-color-scheme`; add the `@custom-variant` override only when the project
+   needs a manual toggle. Otherwise record a light-only scope.
+7. **Verify**: run the build; grep markup for bracketed arbitrary values that repeat
+   (`-\[` pattern) and promote them to tokens; resize 320 px → desktop; for every
+   supported theme, check the theme-sensitive surfaces. If dark mode is selected,
+   verify the relevant `dark:` behavior rather than requiring a counterpart on
+   every utility.
 
 ## Setup
 ```bash
@@ -91,11 +97,16 @@ Toggle `class="dark"` on `<html>` from a button or stored preference; without th
 - Never create or keep a `tailwind.config.js` in a fresh v4 project; all configuration lives in CSS (`@theme`, `@custom-variant`, `@utility`).
 - Never `@apply` a multi-element pattern; extract a partial or component instead.
 - Never use a raw palette utility or bracketed hex where a role token exists or should be added.
-- Dark mode ships with the first styled page: every light-mode surface utility gets a `dark:` counterpart.
+- If dark mode is selected, each theme-sensitive surface has a tested dark
+  behavior; static classes and unchanged values do not need mechanical `dark:`
+  counterparts. Light-only projects mark this gate not applicable.
 - Keep class order consistent in markup: layout → spacing → typography → color → state variants.
 
 ## Done when
 - The build runs through the v4 Vite plugin or CLI, and the entry stylesheet is one `@import "tailwindcss";` plus the `@theme` block.
 - No `tailwind.config.js`, no PostCSS config, and no duplicated `:root` token layer exists anywhere.
 - Every class pattern repeated 3+ times is a partial, component, or `@utility`; no `@apply` block styles a multi-element pattern.
-- Pages reflow from 320 px to desktop with mobile-first breakpoints, and dark mode toggles with every surface paired.
+- Pages reflow from 320 px to desktop with mobile-first breakpoints. Every
+  supported theme is tested; a selected dark theme covers every theme-sensitive
+  surface, while a light-only project records dark-mode verification as not
+  applicable.

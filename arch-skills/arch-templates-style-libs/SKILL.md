@@ -10,7 +10,9 @@ In: packaging a team's diagram conventions into reusable templates and
 style libraries across the chosen free/open-source renderers.
 Out (see other skills): defining what the conventions mean →
 `arch-visual-conventions`; licensing bundled assets →
-`arch-asset-licensing`; per-tool syntax → the matching tool skill.
+`arch-asset-licensing`; per-tool syntax → `arch-mermaid-flowcharts`,
+`arch-mermaid-design-diagrams`, `arch-plantuml`, `arch-d2`, `arch-graphviz`,
+`arch-umlet-authoring`, or `arch-diagrams-net`.
 
 ## Workflow
 1. **Harvest before authoring.** Collect the three best existing diagrams per

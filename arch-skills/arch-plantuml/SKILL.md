@@ -1,6 +1,6 @@
 ---
 name: arch-plantuml
-description: Use when writing or rendering PlantUML source for UML diagrams. Covers local rendering dependencies, textual source retention, and include management. Not for diagram-kind semantics (see the matching notation skill), C4 macros (see arch-c4-plantuml), gateway hosting (see arch-kroki-renderer).
+description: Use when writing or rendering PlantUML source for UML diagrams. Covers local rendering dependencies, textual source retention, and include management. Not for diagram-kind semantic validation (see arch-validate-notation-semantics), C4 macros (see arch-c4-plantuml), gateway hosting (see arch-kroki-renderer).
 ---
 
 # Author and Render PlantUML Diagrams
@@ -10,8 +10,10 @@ In: writing `.puml` source for UML diagram types (sequence, class, state,
 activity, component, deployment, use case) and rendering it locally.
 PlantUML is the **primary** tool for UML-family views in this library —
 Mermaid covers only a subset (see `arch-tooling-selection`).
-Out (see other skills): what the diagram kind means → the matching notation
-skill (`arch-sequence-diagrams`, `arch-class-diagrams`, …); C4 macro library →
+Out (see other skills): what the diagram kind means → `arch-sequence-diagrams`,
+`arch-class-diagrams`, `arch-state-machine-diagrams`, `arch-activity-diagrams`,
+`arch-component-interface-diagrams`, `arch-uml-deployment-views`, or
+`arch-use-case-diagrams`; C4 macro library →
 `arch-c4-plantuml`; shared rendering gateway → `arch-kroki-renderer`;
 Mermaid fallback when PlantUML is unavailable →
 `arch-mermaid-design-diagrams`.

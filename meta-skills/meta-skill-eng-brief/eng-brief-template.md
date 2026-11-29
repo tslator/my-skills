@@ -38,6 +38,10 @@
 
 ## 3. Constraints
 
+<!-- C-IDs follow the same permanence, delta, provenance, and evidence
+     rules as R-IDs. A removed constraint remains in this table with
+     status `removed`; never recycle C-IDs. -->
+
 | ID | Statement | Provenance | Evidence | Status |
 |---|---|---|---|---|
 | C-001 | <non-functional need or customer-stated limit> | confirmed | "<read-back quote>" | active |
@@ -50,11 +54,13 @@ open. A decision stays `open` until the customer chooses.
 <!-- Decision status values: open | confirmed | agent-default. confirmed
      only when the customer chose; agent-default = taxonomy-derived default
      awaiting sign-off. agent-default applies to section-4 decisions only,
-     never to requirement provenance tags. -->
+     never to requirement provenance tags. Put the supporting read-back
+     citation only in RB-ID: confirmed = exactly one RB-ID; other statuses
+     = —. Rationale must not be used as a second citation location. -->
 
-| Capability | Decision | Status | Rationale |
-|---|---|---|---|
-| <capability term> | <product, or "open (A / B)"> | open | <why undecided> |
+| Capability | Decision | Status | Rationale | RB-ID |
+|---|---|---|---|---|
+| <capability term> | <product, or "open (A / B)"> | open | <why undecided> | — |
 
 ## 5. Decision log
 
@@ -64,18 +70,20 @@ open. A decision stays `open` until the customer chooses.
 
 ### Run 1 — <YYYY-MM-DD> (first)
 
-- new: R-001, C-001
-- changed: —
-- removed: —
+- new R-IDs: R-001
+- new C-IDs: C-001
+- unchanged R-IDs/C-IDs: —
+- changed R-IDs/C-IDs: —
+- removed R-IDs/C-IDs: —
 
 ## 7. Derivation-ready tasks
 
 Proposals only. Beads are created only when the customer issues the
 creation command.
 
-| Task | Requirement IDs | Notes |
+| Task | R-IDs / C-IDs | Notes |
 |---|---|---|
-| <proposed work item> | R-001 | <scope hint, uncovered need flag> |
+| <proposed work item> | R-001, C-001 | <scope hint, constraint gate, uncovered need flag> |
 
 ## 8. Capability vocabulary used
 

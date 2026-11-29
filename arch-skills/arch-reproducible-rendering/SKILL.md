@@ -1,6 +1,6 @@
 ---
 name: arch-reproducible-rendering
-description: Use when renderer output must be stable across machines and time. Covers pinning renderer versions, runtime dependencies, layout engines, fonts, and templates with documented installation using free/open-source components only. Not for network isolation (see arch-offline-rendering), per-tool invocation (see the matching tool skill).
+description: Use when renderer output must be stable across machines and time. Covers pinning renderer versions, runtime dependencies, layout engines, fonts, and templates with documented installation using free/open-source components only. Not for network isolation (see arch-offline-rendering), per-tool invocation (see arch-mermaid-rendering, arch-plantuml, arch-graphviz, arch-d2, arch-umlet-rendering).
 ---
 
 # Build Reproducible Rendering Environments
@@ -10,7 +10,8 @@ In: the environment contract that makes `render(diagram)` produce the same
 pixels on every machine and next year — versions, dependencies, fonts,
 templates.
 Out (see other skills): cutting network access and vendoring for air gaps →
-`arch-offline-rendering`; invoking a specific tool → the matching tool skill;
+`arch-offline-rendering`; invoking a specific tool → `arch-mermaid-rendering`,
+`arch-plantuml`, `arch-graphviz`, `arch-d2`, or `arch-umlet-rendering`;
 CI wiring → `arch-render-automation`.
 
 ## Workflow

@@ -1,6 +1,6 @@
 ---
 name: arch-archimate-archi
-description: Use when creating ArchiMate application or technology views with the Archi tool. Covers reusable model elements and keeping views focused on software architecture concerns. Not for C4 views (see arch-c4-container-views), UML notation (see the matching notation skill).
+description: Use when creating ArchiMate application or technology views with the Archi tool. Covers reusable model elements and keeping views focused on software architecture concerns. Not for C4 views (see arch-c4-container-views), UML semantic validation (see arch-validate-notation-semantics).
 ---
 
 # Create ArchiMate Views with Archi
@@ -10,7 +10,7 @@ In: architecture views that benefit from ArchiMate's layered enterprise
 model (application and technology layers, relationships like
 realization/serving) authored in the open-source Archi tool.
 Out (see other skills): C4 hierarchy views → `arch-c4-container-views` and
-siblings; UML diagram kinds → the matching notation skill; tool choice
+`arch-c4-component-views`; UML semantic validation → `arch-validate-notation-semantics`; tool choice
 itself → `arch-tooling-selection`.
 
 ## Workflow

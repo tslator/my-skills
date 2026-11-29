@@ -1,6 +1,6 @@
 ---
 name: arch-kroki-renderer
-description: Use when standing up or operating a self-hosted Kroki rendering gateway. Covers enabling backends per diagram language and verifying each backend and output format separately. Not for native per-tool CLIs (see the matching tool skill), environment pinning (see arch-reproducible-rendering).
+description: Use when standing up or operating a self-hosted Kroki rendering gateway. Covers enabling backends per diagram language and verifying each backend and output format separately. Not for native per-tool CLIs (see arch-mermaid-rendering, arch-plantuml, arch-umlet-rendering, arch-graphviz, arch-d2), environment pinning (see arch-reproducible-rendering).
 ---
 
 # Operate a Self-Hosted Kroki Renderer
@@ -10,7 +10,7 @@ In: deploying and operating a self-hosted Kroki instance that renders many
 diagram languages (Mermaid, PlantUML, Graphviz, D2, UMLet, …) behind one HTTP
 gateway.
 Out (see other skills): native per-tool CLIs (`arch-mermaid-rendering`,
-`arch-plantuml`, `arch-umlet-rendering`); version-pinning discipline across
+`arch-plantuml`, `arch-umlet-rendering`, `arch-graphviz`, `arch-d2`); version-pinning discipline across
 environments → `arch-reproducible-rendering`; air-gap vendoring →
 `arch-offline-rendering`.
 

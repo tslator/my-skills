@@ -1,6 +1,6 @@
 ---
 name: arch-graphviz
-description: Use when writing DOT source for dependency, call, and topology graphs. Covers clusters, attributes, and choosing suitable layout engines. Not for UML notation semantics (see the matching notation skill), coupling analysis (see arch-package-diagrams).
+description: Use when writing DOT source for dependency, call, and topology graphs. Covers clusters, attributes, and choosing suitable layout engines. Not for UML semantic validation (see arch-validate-notation-semantics), coupling analysis (see arch-package-diagrams).
 ---
 
 # Author and Render Graphviz Diagrams
@@ -9,8 +9,8 @@ description: Use when writing DOT source for dependency, call, and topology grap
 In: DOT/Graphviz source for graphs where automatic layout carries the
 meaning: dependency graphs, call graphs, state-like transition maps, and
 topology views.
-Out (see other skills): UML semantics (what an arrow *means*) → the matching
-notation skill; package coupling findings → `arch-package-diagrams`; layout
+Out (see other skills): UML semantic validation → `arch-validate-notation-semantics`;
+package coupling findings → `arch-package-diagrams`; layout
 philosophy for hand-placed views → `arch-layout-routing`; other toolchains →
 `arch-d2`, `arch-plantuml`.
 

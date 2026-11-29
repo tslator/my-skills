@@ -1,6 +1,6 @@
 ---
 name: arch-diagrams-net
-description: Use when precise visual editing in diagrams.net or draw.io is the right tool choice. Covers editable native source, export readability checks, and stencil provenance. Not for text-based diagram source (see the matching tool skill), stencil license checks (see arch-asset-licensing).
+description: Use when precise visual editing in diagrams.net or draw.io is the right tool choice. Covers editable native source, export readability checks, and stencil provenance. Not for text-based source tools (see arch-mermaid-flowcharts, arch-plantuml, arch-d2), stencil license checks (see arch-asset-licensing).
 ---
 
 # Author and Export diagrams.net Diagrams
@@ -11,8 +11,8 @@ stakeholder topology, hybrid diagrams with custom layout — edited in the
 open-source diagrams.net / draw.io editor.
 Out (see other skills): text-source tools and when to prefer them →
 `arch-tooling-selection`, `arch-mermaid-flowcharts`, `arch-d2`; stencil/icon
-license auditing → `arch-asset-licensing`; notation semantics → the matching
-notation skill.
+license auditing → `arch-asset-licensing`; notation semantic validation →
+`arch-validate-notation-semantics`.
 
 ## Workflow
 1. **Keep the native `.drawio` (or `.xml`) file as the source of truth.**

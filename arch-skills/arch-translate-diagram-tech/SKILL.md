@@ -1,6 +1,6 @@
 ---
 name: arch-translate-diagram-tech
-description: Use when moving a diagram between Mermaid, PlantUML, UMLet, Graphviz, D2, or visual editors. Covers concept mapping, documenting unsupported constructs, keeping stable element identities independent of layout where practical, and never promising lossless round trips. Not for per-tool syntax details (see the matching tool skill), model extraction (see arch-evidence-model).
+description: Use when moving a diagram between Mermaid, PlantUML, UMLet, Graphviz, D2, or visual editors. Covers concept mapping, documenting unsupported constructs, keeping stable element identities independent of layout where practical, and never promising lossless round trips. Not for per-tool syntax details (see arch-mermaid-design-diagrams, arch-plantuml, arch-umlet-authoring, arch-graphviz, arch-d2, arch-diagrams-net), model extraction (see arch-evidence-model).
 ---
 
 # Translate Between Diagram Technologies
@@ -9,8 +9,10 @@ description: Use when moving a diagram between Mermaid, PlantUML, UMLet, Graphvi
 In: an existing diagram that must move toolchains — Mermaid ↔ PlantUML ↔
 D2 ↔ Graphviz ↔ UMLet ↔ diagrams.net/Excalidraw — including the folded-in
 concern of keeping the architecture model separate from its presentation.
-Out (see other skills): each tool's syntax and rendering → the matching tool
-skill; extracting the underlying model from inputs → `arch-evidence-model`.
+Out (see other skills): each tool's syntax and rendering →
+`arch-mermaid-design-diagrams`, `arch-plantuml`, `arch-umlet-authoring`,
+`arch-graphviz`, `arch-d2`, or `arch-diagrams-net`; extracting the underlying
+model from inputs → `arch-evidence-model`.
 
 ## Workflow
 1. **Extract the semantic model first; leave the layout behind.** From the

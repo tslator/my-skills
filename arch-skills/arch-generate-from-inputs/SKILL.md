@@ -1,6 +1,6 @@
 ---
 name: arch-generate-from-inputs
-description: Use when generating diagrams from supplied schema definitions, dependency metadata, deployment manifests, or source analysis. Covers retaining provenance and distinguishing static dependencies from runtime interactions. Not for hand-authored views (see the matching notation skill), schema-specific table views (see arch-physical-schema-diagrams).
+description: Use when generating diagrams from supplied schema definitions, dependency metadata, deployment manifests, or source analysis. Covers retaining provenance and distinguishing static dependencies from runtime interactions. Not for hand-authored view orchestration (see arch-diagram-workflow), schema-specific table views (see arch-physical-schema-diagrams).
 ---
 
 # Generate Diagrams from Verified Technical Inputs
@@ -9,7 +9,7 @@ description: Use when generating diagrams from supplied schema definitions, depe
 In: machine-readable inputs — database schema/DDL, package manifests and
 lockfiles, IaC and Kubernetes manifests, import graphs, API specs — from
 which a diagram is generated rather than hand-drawn.
-Out (see other skills): hand-authored views → the matching notation skill;
+Out (see other skills): hand-authored view orchestration → `arch-diagram-workflow`;
 schema table views and their conventions → `arch-physical-schema-diagrams`;
 the manual claim/evidence ledger → `arch-evidence-model`.
 

@@ -10,7 +10,7 @@ In: the visual grammar for a diagram set — what shapes, line styles, arrow
 heads, grouping, and colors mean — defined once and applied everywhere.
 Out (see other skills): reducing crossings and bends → `arch-layout-routing`;
 packaging conventions as templates → `arch-templates-style-libs`; notation
-semantics themselves → the matching notation skill.
+notation-semantic validation → `arch-validate-notation-semantics`.
 
 ## Workflow
 1. **Define the meaning classes the set must distinguish visually.** The

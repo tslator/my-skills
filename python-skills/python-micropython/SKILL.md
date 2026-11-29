@@ -11,7 +11,7 @@ Out (see other skills): single-board Linux (Raspberry Pi OS etc.) projects → p
 
 ## Workflow
 1. **Pick the runtime.** Use the decision table below; MicroPython is for microcontroller-class targets only.
-2. **Flash firmware.** Start from a prebuilt firmware image for the board (custom esp-idf builds are out of scope). ESP32-family: `esptool.py --chip esp32 erase_flash` then `esptool.py write_flash 0 firmware.bin`; RP2 boards ship CircuitPython or MicroPython as a UF2 drag-and-drop.
+2. **Flash firmware.** Start from a prebuilt firmware image and the board manufacturer's current flashing instructions (custom esp-idf builds are out of scope). Confirm the exact board, chip, port, image, flash offset, and power state first. For an ESP32-family board, prefer the normal write command documented for that image, for example `esptool.py --chip <chip> --port <port> write_flash 0x1000 firmware.bin`; use the board-specific offset, and use erase-flash only as an explicit recovery operation after the stock write fails or the documentation requires it. Back up files and configuration that can be lost, and keep a known-good image plus the recovery instructions available before erasing. RP2 boards use their documented bootloader and UF2 drive rather than esptool.
 3. **Set up the dev loop.** Use `mpremote` (preferred) for sync, run, and REPL: `mpremote run main.py`, `mpremote fs cp lib/ :lib`. Editor workflow: VS Code with a MicroPython extension over mpremote, not Thonny. Structure code as `boot.py` (once at power-on) and `main.py` (application loop).
 4. **Access hardware through `machine`.** Keep every hardware touch behind a thin driver module so it can be mocked on the host.
 5. **Test on the host first.** Run all logic under CPython + pytest with a mocked `machine` module; put code on the device only for smoke tests.
@@ -29,7 +29,7 @@ Out (see other skills): single-board Linux (Raspberry Pi OS etc.) projects → p
 Criteria, in order: hardware capability (RAM/flash), library ecosystem need, team skill. Do not pick MicroPython just because the board is small if the required library is CPython-only.
 
 ## Firmware and dev loop
-- Assume **prebuilt firmware**; rebuild custom images only when a driver is missing from the stock build.
+- Assume **prebuilt firmware**; rebuild custom images only when a driver is missing from the stock build. A full flash erase destroys installed MicroPython files and configuration, so it is never a routine install step: confirm the target and backup path, then erase and restore only from the board's official recovery procedure.
 - Prefer `mpremote` for everything (sync, exec, REPL, pip-style installs); fall back to `rshell` only where mpremote can't reach the port.
 - `boot.py` runs once at power-on (network bring-up, host-detection); `main.py` is the application. Keep both tiny and import from a `lib/` package so logic is testable off-device.
 - Debug with `mpremote repl` plus `print`/`sys.print_exception`; there is no pdb on device.
@@ -63,10 +63,10 @@ Structure code so pure logic (parsing, state machines, thresholds) imports nothi
 - Never ship without a watchdog and a top-level exception handler that restarts.
 - Prefer `mpremote` over rshell/Thonny, and VS Code over Thonny, as the standard dev loop.
 - Prefer host CPython + pytest for all logic tests; on-device runs are smoke tests, not the test suite.
-- Never flash custom firmware as the default path; prebuilt images first.
+- Never flash custom firmware as the default path; prebuilt images first. Never run flash erase without board-specific confirmation, a recoverable backup, a known-good firmware image, and the current board instructions.
 
 ## Done when
 - Host pytest suite passes under CPython with a mocked `machine` module and no real hardware attached.
 - Cold boot runs `main.py` to steady state; a forced exception recovers via the watchdog/handler without manual reset.
 - Every `machine`/stdlib usage is verified against MicroPython's supported subset for the target board.
-- README states the firmware image, the one flash command, and the one sync/test command.
+- README states the exact board, firmware image, normal flash command, and the one sync/test command; any erase command is isolated in a recovery section with confirmation, backup, and restore steps.
