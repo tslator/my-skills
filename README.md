@@ -159,16 +159,15 @@ scripts/serve.sh            # serves a generated catalog over HTTP (see HTTP cat
 Current subject areas:
 
 - `python-skills/` — Python development (45 skills, see `python-skills/taxonomy.csv`)
-- `meta-skills/` — library administration itself (1 skill: `meta-skill-library-admin`,
-  the interactive enable/disable workflow; see `meta-skills/taxonomy.csv`)
-- `web-skills/` — web and hypermedia UI development (11 skills,
+- `meta-skills/` — library administration, engineering briefs, and reviews
+  (3 skills; see `meta-skills/taxonomy.csv`)
+- `web-skills/` — web and hypermedia UI development (12 skills,
   see `web-skills/taxonomy.csv`; plan in `docs/web-skills-plan.md`)
 - `fleet-skills/` — driving fleets of worker agents with Herdr and Beads
-  (1 skill: `fleet-orchestrator`; see `fleet-skills/taxonomy.csv`; plan in
+  (2 skills; see `fleet-skills/taxonomy.csv`; plan in
   `docs/fleet-skills-plan.md`)
 - `c-skills/` — C development across hosted, Linux, and embedded work (91
-  planned skills, 39 authored so far; `planned` rows are gated out of
-  enablement until their skill is written — see `c-skills/taxonomy.csv`; plan in
+  skills; see `c-skills/taxonomy.csv`; plan in
   `docs/c-skills-plan.md`)
 - `arch-skills/` — software architecture diagramming: planning, notation,
   free/open-source tooling, rendering infrastructure, and validation (77
