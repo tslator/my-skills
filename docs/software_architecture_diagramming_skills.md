@@ -13,6 +13,10 @@ each row to its final skill.
   and icon must be free/open-source. Proprietary products, free tiers, trials,
   and paid-only extensions are excluded. The policy is stated once here;
   `arch-tooling-selection` and `arch-asset-licensing` own enforcement.
+- **PlantUML primary, Mermaid fallback.** PlantUML is the primary renderer
+  for UML-family views; Mermaid covers only a UML subset (sequence, class,
+  state, ER) and is used when PlantUML is unavailable. `arch-tooling-selection`
+  owns the policy.
 - **Evidence over invention.** Diagrams derived from existing systems cite
   evidence; assumptions are labeled, never silently reconciled.
 - **Verified output.** Rendered output is checked with the pinned tool and

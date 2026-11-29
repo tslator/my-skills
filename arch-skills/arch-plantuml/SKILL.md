@@ -8,37 +8,45 @@ description: Use when writing or rendering PlantUML source for UML diagrams. Cov
 ## Scope
 In: writing `.puml` source for UML diagram types (sequence, class, state,
 activity, component, deployment, use case) and rendering it locally.
+PlantUML is the **primary** tool for UML-family views in this library —
+Mermaid covers only a subset (see `arch-tooling-selection`).
 Out (see other skills): what the diagram kind means → the matching notation
 skill (`arch-sequence-diagrams`, `arch-class-diagrams`, …); C4 macro library →
 `arch-c4-plantuml`; shared rendering gateway → `arch-kroki-renderer`;
-Mermaid alternatives → `arch-mermaid-design-diagrams`.
+Mermaid fallback when PlantUML is unavailable →
+`arch-mermaid-design-diagrams`.
 
 ## Workflow
-1. **Install the stack pinned.** PlantUML is a free/open-source Java jar:
+1. **Check availability first.** `java -version` and
+   `java -jar plantuml.jar -version` must succeed; if Java or the jar cannot
+   be installed or vendored and no Kroki backend serves PlantUML (see
+   `arch-kroki-renderer`), fall back to Mermaid's UML subset and record the
+   kinds lost (see `arch-tooling-selection`).
+2. **Install the stack pinned.** PlantUML is a free/open-source Java jar:
    `plantuml.jar` plus a JRE. For full output support add **Graphviz**
    (`dot`) — required for class/component/use-case layouts; sequence, state,
    and activity v2 can run without it (ELK layout is bundled as an
    alternative: `!pragma layout smetana`). Record jar + JRE + Graphviz
    versions (see `arch-reproducible-rendering`).
-2. **Keep textual source as the artifact.** One diagram per `.puml` file,
+3. **Keep textual source as the artifact.** One diagram per `.puml` file,
    filename = diagram name, `@startuml <name>` matching; rendered outputs
    are build products (see `arch-diagram-source-control`).
-3. **Manage includes explicitly.** Shared styling and stereotype libraries
+4. **Manage includes explicitly.** Shared styling and stereotype libraries
    go in `!include`d `.puml` files. For offline and reproducibility, vendor
    the includes locally and reference them by relative path — remote
    `!include` URLs silently break air-gapped builds and change output when
    upstream moves (see `arch-offline-rendering`).
-4. **Write with the notation's vocabulary** (semantics owned by the notation
+5. **Write with the notation's vocabulary** (semantics owned by the notation
    skills): `@startuml` blocks per kind, `skinparam` for styling kept in the
    shared include, `title` always, `legend` when custom styling exists.
-5. **Render locally**: `java -jar plantuml.jar -tsvg diagrams/*.puml`
+6. **Render locally**: `java -jar plantuml.jar -tsvg diagrams/*.puml`
    (also `-tpng`, `-tlatex`, `-thtml`); `-checkonly` for a fast parse gate in
    pre-commit; `-v` prints the version for the record.
-6. **Layout control.** When automatic layout tangles, use `together`,
+7. **Layout control.** When automatic layout tangles, use `together`,
    `hidden` edges, `top-to-bottom`/`left-to-right` direction, or `newpage`
    for multi-page output — but never change meaning for prettiness (see
    `arch-layout-routing`).
-7. **Verify**: parse-check passes, outputs exist and are nonempty, and the
+8. **Verify**: parse-check passes, outputs exist and are nonempty, and the
    rendered diagram matches the notation the source claims (see
    `arch-validate-syntax-rendering`).
 

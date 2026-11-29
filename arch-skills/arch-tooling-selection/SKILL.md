@@ -28,12 +28,25 @@ Out (see other skills): using the chosen tool → the matching tool skill
    its required layout engines, and any extensions needed for this job are
    free/open-source. Proprietary products, "free tier" hosted editors, trials,
    and paid-only plugins are excluded even when the core is open.
-4. **Prefer the environment default.** When several tools fit, prefer the one
-   already installed or renderable in the target host; a Mermaid view that
-   renders on the host beats a PlantUML view that needs a server nobody runs.
-5. **Record the decision** per diagram: notation, tool, version to pin, and the
-   reason. This line belongs in the diagram's source header.
-6. **Verify**: render one representative diagram with the chosen tool at the
+4. **Apply the primary/fallback order for UML-family views.** PlantUML is the
+   primary tool for UML-family views (class, sequence, state, activity, use
+   case, component, deployment, composite/object): Mermaid covers only a
+   subset of UML (sequence, class, state, ER) and cannot express component,
+   deployment, use case, or composite structure at all. Fall back to Mermaid
+   only when PlantUML is unavailable (no Java runtime, no pinned jar, no
+   gateway backend) *and* the view stays inside Mermaid's supported subset;
+   constructs outside the subset remain a recorded gap, never a silent
+   approximation.
+5. **Prefer the environment default among fits.** When several tools still
+   fit, prefer the one already installed or renderable in the target host; a
+   Mermaid view that renders on the host beats a PlantUML view that needs a
+   server nobody runs — but if the view needs UML constructs Mermaid lacks,
+   ship PlantUML rendered artifacts into the host rather than downgrading
+   the notation (see `arch-diagram-docs-integration`).
+6. **Record the decision** per diagram: notation, tool, version to pin, and the
+   reason — including whether the PlantUML primary or the Mermaid fallback
+   path was taken and why. This line belongs in the diagram's source header.
+7. **Verify**: render one representative diagram with the chosen tool at the
    pinned version before committing to the set (see `arch-validate-syntax-rendering`).
 
 ## Selection table
@@ -41,7 +54,8 @@ Out (see other skills): using the chosen tool → the matching tool skill
 | Requirement | Default choice | Alternative |
 |---|---|---|
 | Markdown-hosted architecture views | `arch-mermaid-flowcharts` / `arch-mermaid-architecture` | `arch-d2` |
-| Full UML (class, sequence, state, composite) | `arch-plantuml` | `arch-mermaid-design-diagrams` (subset) |
+| UML-family views (primary path) | `arch-plantuml` | `arch-c4-plantuml` for C4 |
+| UML view with PlantUML unavailable (fallback) | `arch-mermaid-design-diagrams` (subset: sequence, class, state, ER) | record gap for unsupported kinds |
 | C4 views with consistent styling | `arch-c4-plantuml` | `arch-mermaid-architecture` |
 | Large dependency graphs, auto-layout | `arch-graphviz` | `arch-d2` |
 | Pixel-precise visual editing, stencils | `arch-diagrams-net` | `arch-archimate-archi` |
@@ -51,6 +65,9 @@ Out (see other skills): using the chosen tool → the matching tool skill
 ## Rules
 - Never recommend a proprietary tool, a hosted free tier, or a paid extension,
   even as a convenience note; state the limitation instead.
+- Never stretch the Mermaid fallback past its UML subset (sequence, class,
+  state, ER); component, deployment, use case, and composite structure stay
+  with `arch-plantuml` or become a recorded gap (step 4).
 - Never choose a tool the target host cannot render without saying so in the
   decision record.
 - Never mix two tools for one diagram set without a stated reason (round-trip

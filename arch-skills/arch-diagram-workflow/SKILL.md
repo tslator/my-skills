@@ -23,8 +23,10 @@ validation mechanics — is owned by the skills referenced below, not here.
    answers the question; split per `arch-large-diagrams` rules if a view
    would exceed readability.
 4. **Select tooling** (arch-tooling-selection): free/open-source renderers
-   per view; licensing per `arch-asset-licensing`; environment pins per
-   `arch-reproducible-rendering` when output must be stable.
+   per view — PlantUML primary for UML-family views, Mermaid the fallback when
+   PlantUML is unavailable (see `arch-tooling-selection`); licensing per
+   `arch-asset-licensing`; environment pins per `arch-reproducible-rendering`
+   when output must be stable.
 5. **Set acceptance criteria** (arch-acceptance-criteria): formats, legibility
    bar, labeling rules (assumptions, proposed vs current), and what "done"
    means per diagram.

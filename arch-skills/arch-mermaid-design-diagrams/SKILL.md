@@ -7,11 +7,17 @@ description: Use when writing Mermaid source for sequence, class, state, or ER d
 
 ## Scope
 In: a sequence, class, state, or ER diagram to express in Mermaid syntax at a
-pinned version.
+pinned version. For UML-family views Mermaid is the **fallback** when
+PlantUML is unavailable — PlantUML is the primary tool (see
+`arch-tooling-selection`); use this skill when the fallback applies or when
+the host renders Mermaid natively and the view stays inside Mermaid's UML
+subset (sequence, class, state, ER).
 Out (see other skills): what the arrows, multiplicities, and states *mean* →
 `arch-sequence-diagrams`, `arch-class-diagrams`, `arch-state-machine-diagrams`,
-`arch-er-diagrams`; flowcharts → `arch-mermaid-flowcharts`; rendering setup →
-`arch-mermaid-rendering`; host quirks → `arch-mermaid-host-compatibility`.
+`arch-er-diagrams`; kinds Mermaid cannot express (component, deployment, use
+case, composite structure) → `arch-plantuml`; flowcharts →
+`arch-mermaid-flowcharts`; rendering setup → `arch-mermaid-rendering`; host
+quirks → `arch-mermaid-host-compatibility`.
 
 ## Workflow
 1. **Check the pinned version supports the construct.** Mermaid's diagram types

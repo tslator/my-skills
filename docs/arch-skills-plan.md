@@ -46,6 +46,13 @@ Status: draft for approval. Source inventory: `docs/software_architecture_diagra
    `Not for … (see slug)`, never by `Depends-on`. Only true prerequisites:
    `arch-c4-plantuml` → `arch-plantuml`; the orchestrator → planning layer.
    The graph must stay a DAG (validator rejects cycles).
+8. **PlantUML is the primary UML tool; Mermaid is the fallback** (added
+   2026-11-29). Mermaid renders only a subset of UML (sequence, class, state,
+   ER) and cannot express component, deployment, use case, or composite
+   structure. `arch-tooling-selection` owns the policy: PlantUML primary for
+   UML-family views, Mermaid used only when PlantUML is unavailable (no Java
+   runtime, no pinned jar, no Kroki backend) *and* the view stays inside the
+   Mermaid subset. The subset boundary is a hard rule, not a suggestion.
 
 ## Routing contract (three layers)
 
@@ -297,7 +304,9 @@ skill inside a wave may be expanded into per-skill child beads.
 | 9 | Orchestrator and close-out | arch-diagram-workflow |
 
 Wave 1 first because every later skill's `Not for` pointers reference the
-planning layer, and Mermaid is the default renderer in this environment.
+planning layer, and Mermaid was the default renderer in this environment at
+planning time (superseded by decision 8: PlantUML is now the primary UML tool,
+Mermaid the fallback).
 Waves 2–5 are the notation layer (30 skills) — a shippable subject area on its
 own once waves 6–7 add at least one tool path and the validation gate. The
 orchestrator is last because its Profiles section names skills that must already
@@ -362,3 +371,4 @@ modeling; generating interactive web viewers.
 | 7 Rendering infra + validation | `my-skills-rea.8` | closed | 10 skills |
 | 8 Visual + interop + docs | `my-skills-rea.9` | closed | 12 skills |
 | 9 Orchestrator | `my-skills-rea.10` | closed | arch-diagram-workflow |
+| Policy change | `my-skills-shk` | closed | PlantUML primary for UML views, Mermaid fallback (decision 8); touched arch-tooling-selection, arch-plantuml, arch-mermaid-design-diagrams, arch-diagram-workflow + both docs |
