@@ -46,6 +46,15 @@ def test_send_receipt_is_idempotent(db, worker):
     assert mail.outbox.count(order.id) == 1
 ```
 
+## Failure modes
+- **Stale payload:** an ORM object is serialized into the message and the worker acts on values that changed hours earlier. Pass ids and re-fetch.
+- **Retry storm:** unbounded retries on a downstream outage multiply load on the service that is already failing. Cap attempts and back off with jitter.
+- **Double-fire schedule:** two beat or cron instances fire the same job after a deploy. The job's claim must make the second run a no-op.
+- **Cancel that never lands:** the cancellation flag is written but no safe point reads it. Check it between steps, not only at the start.
+
+## Decision rule: queue or call directly
+Queue only when the work outlives the request, needs retries, or must not block the caller. A sub-second operation that the user waits on is a plain function call; a queue adds failure modes without benefit.
+
 ## Rules
 - No ORM objects or large blobs in task payloads — ids only.
 - Every task is double-run-tested idempotent, or marked at-most-once with a reason.

@@ -44,6 +44,12 @@ Choose container granularity by asking: *would deploying this unit separately,
 or swapping its technology, change the picture?* If yes for two boxes, they
 are two containers; if swapping would not change any edge, merge them.
 
+## Failure modes
+- **Sense confusion:** a reader takes "container" to mean a Docker image. The caption disambiguation in step 1 prevents this; omitting it is the common error.
+- **Ownerless cache or queue:** a Redis or broker box appears with no responsibility sentence. Either it owns state or it is a transport detail to label on the edge.
+- **Unlabeled edge:** an arrow carries no protocol, so sync and async risk is hidden. Every edge needs mechanism and sync/async annotation.
+- **Orphan container:** a box has no path from any actor. It is either a missing relationship or evidence that the container does not belong.
+
 ## Rules
 - Never mix Docker/pod granularity into a C4 container view; deployment detail
   belongs to `arch-kubernetes-views`.

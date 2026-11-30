@@ -44,6 +44,12 @@ Routing: existing-project environment work goes to python-project-setup. A narro
 request goes directly to the owner of the requested concern. A missing selected
 skill blocks at that boundary; the orchestrator does not inline the owner's work.
 
+## Failure modes
+- **Profile inflation:** choosing `full` for a throwaway script adds CI and docs gates nobody will maintain. Choose the smallest profile whose gates match the project's expected lifetime.
+- **Gate drift:** CI references a tool that is not in the local gate, so CI and local results disagree. The Done-when check catches this only if both are run.
+- **Re-asking:** a sub-skill prompts again for the Python version or license. Inputs from step 1 are the single source; a re-ask means step 1 was incomplete.
+- **Silent skip:** an optional skill is dropped without a report line. Every skipped skill must appear in the report with its reason.
+
 ## Rules
 - Never inline content owned by a sub-skill (tool names, config snippets, command flags) in this skill or in the generated project beyond what the sub-skills prescribe.
 - Inputs collected in step 1 are never re-asked by sub-skills.

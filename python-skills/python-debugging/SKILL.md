@@ -47,6 +47,17 @@ Intermittent failures are usually shared state, time, or randomness — pin the 
 3. Chained exceptions above ("direct cause" / "during handling") — the real origin is often the first block.
 4. Argument values shown in 3.11+ tracebacks (`e.g. len(batch) == 0`).
 
+## Failure modes
+| Symptom | Likely cause | Check |
+|---|---|---|
+| Bug vanishes when you add a print or breakpoint | timing or ordering dependence | pin the seed, record the interleaving, use logging with timestamps instead |
+| Fix passes locally, fails in CI | environment or shared state | diff interpreter, env vars, timezone, test order |
+| Bisect verdict flips between runs | flaky test used as bisect oracle | repeat the test N times first; bisect only on a deterministic verdict |
+| Patched the frame that raised, bug returns | symptom fixed, origin missed | walk up to the first frame that received the bad value |
+
+## Decision rule: when bisect beats reading
+Bisect when a previously passing state is known and the change set is large. Read the code when the failing frame is in a short, recent diff. Bisecting a flaky test without first stabilizing the oracle produces a confident wrong commit.
+
 ## Rules
 - No fix without a regression test that demonstrably failed before it.
 - No speculative fixes: change code only after observing the failing state (pdb, post-mortem, or bisect result).

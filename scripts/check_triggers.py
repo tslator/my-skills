@@ -22,6 +22,9 @@ STOP_WORDS = frozenset(
 )
 
 
+CAMEL_BOUNDARY = re.compile(r"(?<=[a-z0-9])(?=[A-Z])")
+
+
 def trigger_text(description: str) -> str:
     """Routing text: the description without its Not for exclusions."""
     return description.partition(" Not for ")[0]
@@ -35,9 +38,10 @@ def stem(word: str) -> str:
 
 
 def tokens(text: str) -> set[str]:
+    spaced = CAMEL_BOUNDARY.sub(" ", text)
     return {
         stem(w)
-        for w in re.findall(r"[a-z0-9]+", text.lower())
+        for w in re.findall(r"[a-z0-9]+", spaced.lower())
         if w not in STOP_WORDS
     }
 

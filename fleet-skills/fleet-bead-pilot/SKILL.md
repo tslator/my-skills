@@ -65,7 +65,7 @@ Wait for `idle`, then send a self-contained prompt built from `references/worker
   if no owned changes exist; otherwise retain `in_progress`/claim and record
   every partial file or failed commit for cleanup/handoff.
 
-**GATE 2** — present your verified `git diff --stat` plus test/lint results with the Gate 2 template. Affirmative → step 3. Rejection → send the feedback to the same worker (`herdr agent prompt bead-worker "revise: <feedback>" --wait`), re-verify, re-present.
+**GATE 2** — present your verified `git diff --stat` plus test/lint results with the Gate 2 template. Affirmative → step 3. Rejection → send the feedback to the same worker as a `revise: <feedback>` prompt via the herdr skill's send-prompt operation (wait for the reply), re-verify, re-present.
 
 ### 3. Summarize
 

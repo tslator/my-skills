@@ -45,6 +45,12 @@ Routing: pure API/library requests are outside this UI bootstrap. Existing-proje
 setup goes to web-project-setup; narrowed styling, security, or testing requests go
 to web-styling, web-frontend-security, or web-frontend-testing.
 
+## Failure modes
+- **Profile inflation:** a prototype is built with the `standard` profile and inherits CSP, browser-test, and build gates it does not yet need. Select the smallest profile that matches the stated project type.
+- **"Internal means no security":** security is skipped because the app is internal. The `standard` profile still requires web-frontend-security; excluding it needs an explicit recorded decision.
+- **Scope creep:** a styling-only or testing-only request is handled as a full new project. Route it to the narrowed owner instead.
+- **Realtime by default:** realtime is enabled without being asked, adding reconnect behavior nobody tests. Enable it only when the user states realtime is required.
+
 ## Rules
 - Never inline content owned by a sub-skill (tool names, config snippets, command flags) in this skill or in the generated project beyond what the sub-skills prescribe.
 - Inputs collected in step 1 are never re-asked by sub-skills.

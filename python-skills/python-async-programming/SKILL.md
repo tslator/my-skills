@@ -46,6 +46,15 @@ async def hold_lock_and_work():
         await asyncio.shield(release_remote_lock())   # cleanup survives cancel
 ```
 
+## Failure modes
+- **Blocking library in disguise:** `async def` calls a sync HTTP client or a sync ORM query. The loop stalls with no error; detect with the lint gate and with latency that rises under load.
+- **Lost fire-and-forget task:** a `create_task` result is discarded and the task is garbage-collected mid-flight or its exception is never retrieved. Store the reference and log its outcome.
+- **Timeout around the wrong scope:** the timeout wraps the function that spawns tasks, so the children keep running after it fires. Put the timeout around the `TaskGroup` that owns them.
+- **Swallowed cancellation:** a bare `except:` or `except BaseException:` catches `CancelledError`, which is a `BaseException` subclass since 3.8, and the task continues when it should stop. Catch narrowly and re-raise cancellation.
+
+## Decision rule: threads or async
+Use async when the work is many waits on network I/O inside one service. Use `to_thread` when a single blocking call must run beside async code. Use processes (python-parallel-processing) when the work is CPU-bound.
+
 ## Rules
 - No bare `create_task` without a stored reference and a documented lifetime.
 - Never swallow `CancelledError`.

@@ -39,8 +39,9 @@ BLOCKED <id> — reason + required help + files left in the workspace, if any
 ## Notes for the pilot
 
 - If the worker replies without the required prefix, treat it as ambiguous:
-  read the transcript (`herdr agent read bead-worker --source recent-unwrapped
-  --lines 120`), classify DONE/BLOCKED yourself, and note the deviation with
+  read the recent transcript of `bead-worker` with the herdr skill's read
+  operation (recent, unwrapped, about 120 lines), classify DONE/BLOCKED
+  yourself, and note the deviation with
   `bd update <id> --notes=...`.
 - Gate 2 revision feedback goes back to the same worker as a follow-up prompt:
   `revise: <feedback>` + "re-run the quality gates and re-report in the required

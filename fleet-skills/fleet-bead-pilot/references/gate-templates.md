@@ -78,7 +78,7 @@ user choose. `stop here` → exit the loop cleanly (no bead left half-processed)
 ## Worker-dialog escalation (not a gate)
 
 Use whenever the `bead-worker` agent shows an approval or question dialog
-(detected via `herdr agent wait bead-worker --until blocked`). The pilot must
+(detected with the herdr skill's wait-for-blocked operation on `bead-worker`). The pilot must
 never answer it itself — surface it verbatim and let the user decide.
 
 > **The worker needs a decision.**
@@ -89,6 +89,6 @@ never answer it itself — surface it verbatim and let the user decide.
 
 Options: `approve <option>` · `deny` · `type a custom answer` · `stop`
 
-Gate-specific handling: relay the user's choice to the worker with
-`herdr agent prompt bead-worker "<answer>"`; `stop` → close the worker and
+Gate-specific handling: relay the user's choice to the worker using the herdr
+skill's send-prompt operation; `stop` → close the worker and
 apply the normal stop/abort handling for the current bead.

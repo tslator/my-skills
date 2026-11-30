@@ -35,6 +35,11 @@ def skill_text(name: str, description: str, dependency: str = "") -> str:
 
 
 class CheckTriggersRouteTests(unittest.TestCase):
+    def test_camel_case_identifiers_split_into_words(self) -> None:
+        words = check_triggers.tokens("ProcessPoolExecutor")
+        expected = {check_triggers.stem(w) for w in ("process", "pool", "executor")}
+        self.assertTrue(expected <= words)
+
     def test_unique_best_match_routes_to_that_skill(self) -> None:
         triggers = {
             "alpha-skill": check_triggers.tokens("Use when parsing YAML config files"),

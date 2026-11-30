@@ -46,6 +46,15 @@ __all__ = ["discount", "total"]
 ```
 Everything not re-exported is private by convention: name it with a leading `_`.
 
+## Failure modes
+- **Utils drift:** a `utils` module accretes unrelated functions until every package imports it. Each function moves to the package that owns its concept.
+- **TYPE_CHECKING masking a cycle:** the typing-only import hides a real runtime cycle that appears later. Keep layering contracts running at runtime too.
+- **Heavy `__init__`:** a package's `__init__` imports optional dependencies, so importing any submodule pays their cost. Keep re-exports light or lazy.
+- **Premature split:** a package is split into three before it has two change reasons. Keep it together until the seam is visible in the change history.
+
+## Decision rule: split a package
+Split when a package has two concepts that change for different reasons and are imported by different callers. A shared dependency alone is not a reason to split.
+
 ## Rules
 - No import cycles between top-level packages — a cycle means a boundary is wrong.
 - Never import another package's private module (`_`-prefixed) or anything not in its `__all__`.

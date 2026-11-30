@@ -43,6 +43,12 @@ relationships inside a module → `arch-class-diagrams`.
 | high fan-out, zero fan-in | unstable policy layer | depend on abstractions |
 | orphan package | dead or not yet wired | confirm and remove or connect |
 
+## Failure modes
+- **Test imports leak in:** test-only imports make production packages look coupled. Exclude test trees by default and show them in a separate view if they matter.
+- **Name-similarity edges:** `utils` in two packages is not a dependency. Only a resolved import creates an edge.
+- **Re-export hiding:** a package imports another only through its `__init__` re-export. The edge still exists, so trace through re-exports rather than dropping it.
+- **Stale diagram:** the diagram predates a refactor and shows a cycle that no longer exists, or misses a new one. Regenerate from the current tree.
+
 ## Rules
 - Never draw an edge you did not derive from imports, code, or stated design
   intent; label intent-only edges as proposed (see `arch-evidence-model`).

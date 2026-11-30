@@ -43,6 +43,12 @@ Out (see other skills): UML component/interface notation →
 | Boxes are classes with members listed | `arch-class-diagrams` |
 | Boxes are deployables | `arch-c4-container-views` |
 
+## Failure modes
+- **Folder-shaped components:** boxes mirror `src/` directories. Re-cut by responsibility; the folder view belongs to `arch-package-diagrams`.
+- **Dropped inbound edge:** a request path from the container view disappears during decomposition. The replay check in step 6 catches it.
+- **Interface-free box:** a component with no operations or events is a grouping, not a component. Merge it into its caller or name what it offers.
+- **Granularity mix:** one component is a module and its neighbor is a single class. Re-cut both at the same level.
+
 ## Rules
 - Never decompose more than one container in a single component view.
 - Never rename parent-view elements; identity continuity is the point of the

@@ -45,6 +45,15 @@ Every command in the README is executed in CI or tests; a stale quickstart is a 
 - ADR format, one file per decision in `docs/adr/NNNN-title.md`: number, title, status (proposed/accepted/superseded-by-NNNN), context, decision, consequences. Accepted ADRs are immutable; new information gets a superseding ADR.
 - Onboarding doc contents: repo layout map, environment setup (the exact commands), how to run tests/lint/docs locally, code review and branch expectations, and a "first good issue" pointer.
 
+## Failure modes
+- **Quickstart drift:** the README install command no longer works after a dependency change. CI must execute it.
+- **Redundant docstring types:** a docstring repeats type annotations that the signature already states. Keep the docstring to behavior, units, and gotchas.
+- **Mixed doc types:** a page starts as how-to and grows an architecture essay and an API table. Split it by type.
+- **Edited ADR:** an accepted ADR is rewritten when the decision changes, erasing the history of why it was made. Write a superseding ADR instead.
+
+## Decision rule: write an ADR
+Write one when a decision is costly to reverse, crosses packages or teams, or will prompt a future "why did we do this?". Routine choices that a linter already enforces do not need one.
+
 ## Rules
 - Never merge a feature PR without updating the docs it affects; "docs later" is never scheduled.
 - Never hand-maintain a second copy of the API reference — generate it from docstrings.
