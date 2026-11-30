@@ -35,6 +35,10 @@ def skill_text(name: str, description: str, dependency: str = "") -> str:
 
 
 class CheckTriggersRouteTests(unittest.TestCase):
+    def test_stem_matches_verb_and_noun_forms(self) -> None:
+        self.assertEqual(check_triggers.stem("schedule"), check_triggers.stem("scheduling"))
+        self.assertEqual(check_triggers.stem("retry"), check_triggers.stem("retries"))
+
     def test_camel_case_identifiers_split_into_words(self) -> None:
         words = check_triggers.tokens("ProcessPoolExecutor")
         expected = {check_triggers.stem(w) for w in ("process", "pool", "executor")}

@@ -31,6 +31,10 @@ def trigger_text(description: str) -> str:
 
 
 def stem(word: str) -> str:
+    if len(word) >= 4 and word.endswith("y"):
+        word = word[:-1] + "i"
+    if len(word) >= 4 and word.endswith("e"):
+        word = word[:-1]
     for suffix in ("ing", "ed", "es", "s"):
         if word.endswith(suffix) and len(word) - len(suffix) >= 3:
             return word[: -len(suffix)]

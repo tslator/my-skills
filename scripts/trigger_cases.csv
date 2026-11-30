@@ -1,5 +1,4 @@
 prompt,expected
-add unit tests for the slugify helper in isolation,python-unit-testing
 set up a fixture that builds fake users with factory_boy,python-test-fixtures-and-mocking
 run an end-to-end flow against a real postgres container,python-integration-testing
 write Given When Then scenarios for the checkout feature,python-behavior-driven-development
