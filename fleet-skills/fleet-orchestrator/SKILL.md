@@ -57,14 +57,7 @@ bd stats
 
 ### 2. Spawn workers
 
-Follow the herdr skill's layout rules (sibling pane, preserve cwd, `--no-focus`). For each issue:
-
-```bash
-herdr pane split --current --direction right --cwd "$PWD" --no-focus
-herdr agent start worker-<n> --kind <kind> --pane <returned-pane-id>
-```
-
-Parse pane/agent identities from JSON responses. Wait for `idle` before prompting.
+For each issue, create a sibling pane and start a worker using the herdr skill's pane and agent commands and layout rules (preserve cwd, do not steal focus). Record the pane and agent identities the herdr skill returns. Wait for `idle` before prompting.
 
 ### 3. Dispatch
 
@@ -72,15 +65,11 @@ Send each worker a self-contained prompt built from `references/worker-prompt.md
 
 > Reply with exactly: `DONE <id>` + summary, or `BLOCKED <id>` + reason.
 
-Then submit and wait:
-
-```bash
-herdr agent prompt worker-<n> "<dispatch text>" --wait --timeout 600000
-```
+Then submit the dispatch text to the worker and wait for its reply, using the herdr skill's prompt-and-wait command.
 
 ### 4. Monitor
 
-- `herdr agent wait <name> --until blocked --timeout <ms>` for approval dialogs; `herdr agent read <name> --source recent-unwrapped --lines 120` for transcripts.
+- Use the herdr skill's wait (blocked state) and transcript-read commands to watch workers.
 - `bd list --status=in_progress` to cross-check claims against what agents actually report.
 - **Never answer an approval dialog yourself.** Read it, then surface it to the user with the exact agent name and options.
 - A worker that stalls, crashes, or exits before producing owned changes may be
@@ -134,7 +123,7 @@ changes before final handoff; a later conflict or gate failure reopens no alread
 closed bead silently — preserve the successful commit/worktree and create follow-up
 work if the earlier issue itself remains complete.
 
-## Hard rules
+## Rules
 
 - Beads state is truth; pane transcripts are not. If they disagree, trust `bd` and reconcile.
 - One issue per worker; atomic claim before dispatch; unclaim on failure.
@@ -142,3 +131,9 @@ work if the earlier issue itself remains complete.
 - Do not close workspaces, tabs, panes, or sessions you did not create unless the user explicitly asks.
 - Escalate every agent approval/question dialog to the user; never auto-answer.
 - Keep the user's focus: `--no-focus` for all spawned panes unless they asked otherwise.
+
+## Done when
+
+- Every issue in the batch is either closed after independent verification or left open with its claim and workspace state recorded.
+- Every spawned pane or agent is closed, or is reported to the user as intentionally left running.
+- The beads session-close protocol has been run and the handoff lists changed files, validation, and any blocked step.

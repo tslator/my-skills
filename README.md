@@ -195,6 +195,10 @@ formula, cross-references by slug, 60–120 line limit) are defined in
 python3 scripts/check_skills.py
 ```
 
+Validation after editing a description: `python3 scripts/check_skills.py --sync`
+regenerates each taxonomy Brief description from its SKILL.md frontmatter; the
+validator fails when they differ.
+
 Checks layout, frontmatter, description formula, length, cross-references, and
 taxonomy↔directory sync for every subject area. Run it after any skill change.
 

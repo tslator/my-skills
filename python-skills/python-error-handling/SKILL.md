@@ -25,10 +25,10 @@ class AppError(Exception):        # everything app-raised derives from this
     """Base for expected application failures."""
 
 class UserError(AppError): ...    # caller can fix: bad input, bad state
-class SystemError(AppError): ...  # ops must fix: infra, invariant violated
+class SystemLevelError(AppError): ...  # ops must fix: infra, invariant violated
 
 class PricingError(UserError): ...
-class QuoteUnavailable(SystemError): ...
+class QuoteUnavailable(SystemLevelError): ...
 ```
 
 ## Retry policy

@@ -142,6 +142,55 @@ class CheckSkillsSemanticTests(unittest.TestCase):
             errors,
         )
 
+    def test_missing_required_heading_is_rejected(self) -> None:
+        self.write_area()
+        path = self.area / "probe-base" / "SKILL.md"
+        path.write_text(path.read_text().replace("## Rules", "## Guidelines"))
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(
+            any("missing required heading '## Rules'" in error for error in errors),
+            errors,
+        )
+
+    def test_overlong_description_is_rejected(self) -> None:
+        long_description = "Use when testing. Covers " + "x" * 600 + ". Not for base (see probe-base)."
+        self.write_area(description=long_description)
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(
+            any("limit 600" in error for error in errors),
+            errors,
+        )
+
+    def test_unknown_taxonomy_status_is_rejected(self) -> None:
+        self.write_area()
+        taxonomy = self.area / "taxonomy.csv"
+        taxonomy.write_text(taxonomy.read_text().replace(",ready,", ",shipped,", 1))
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(
+            any("unknown status 'shipped'" in error for error in errors),
+            errors,
+        )
+
+    def test_stale_taxonomy_brief_is_rejected(self) -> None:
+        self.write_area(taxonomy_description="An outdated brief.")
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(
+            any("Brief description is stale" in error for error in errors),
+            errors,
+        )
+
+    def test_sync_rewrites_stale_brief_from_frontmatter(self) -> None:
+        self.write_area(taxonomy_description="An outdated brief.")
+        changed = check_skills.sync_briefs(self.area)
+        self.assertEqual(changed, ["probe-child"])
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertEqual(errors, [])
+
 
 if __name__ == "__main__":
     unittest.main()

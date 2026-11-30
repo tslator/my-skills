@@ -24,8 +24,8 @@ c-kernel-platform-drivers.
    one — `MODULE_LICENSE("GPL")` gates access to exported GPL-only symbols.
 4. **Iterate with the load loop**: `make && sudo insmod ./foo.ko && dmesg | tail`, then
    `rmmod foo`. `dmesg -w` in a second terminal catches failures at load, not guesswork.
-5. **Gate style before review**: `make cross_tree=... checkpatch` or
-   `scripts/checkpatch.pl --strict foo.c` must be clean → c-kernel-debugging-tracing for
+5. **Gate style before review**: `scripts/checkpatch.pl --strict --no-tree foo.c` (use `-f`
+   instead of `--no-tree` for in-tree sources) must be clean → c-kernel-debugging-tracing for
    runtime diagnosis.
 6. **Verify**: `lsmod | grep foo`, `modinfo foo.ko` shows license/description/params, and
    `rmmod` leaves no dmesg errors and no leaked objects (kmemleak if enabled).
@@ -81,7 +81,8 @@ clean:
 
 ## Style gates
 - Tabs for indent (8 wide), 100-column soft limit, `snake_case` functions, no CamelCase,
-  braces per Linux convention — `scripts/Lindent` normalizes whitespace only.
+  braces per Linux convention — `scripts/Lindent` reformats via GNU indent with kernel
+  options, so review its diff before committing.
 - `checkpatch.pl --strict` warnings are review fuel: fix the real ones, justify the noise
   in the commit message → c-kernel-contribution-workflow.
 - `pr_info`/`pr_err`/`pr_debug` with a `MODULE_NAME` prefix, never `printk` bare →

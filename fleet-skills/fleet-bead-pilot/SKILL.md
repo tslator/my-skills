@@ -55,20 +55,11 @@ Non-zero exit means someone else claimed it — re-run `bd ready`, pick again. T
 **GATE 1** — ask with the Gate 1 template. Affirmative → step 2. Feedback → adjust approach, re-present, re-gate. Rejection of the pick → `bd unclaim <id>`, back to top of step 1.
 
 ### 2. Dispatch & monitor worker
-Spawn the worker (the herdr skill owns the exact syntax; parse pane/agent IDs from JSON responses):
+Spawn the worker using the herdr skill's pane and agent commands (it owns the exact syntax; parse pane/agent IDs from its JSON responses).
 
-```bash
-herdr pane split --current --direction right --cwd "$PWD" --no-focus
-herdr agent start bead-worker --kind <kind> --pane <returned-pane-id>
-```
+Wait for `idle`, then send a self-contained prompt built from `references/worker-prompt.md`: issue ID, title, description, acceptance criteria, the Gate-1-approved approach, blast radius, and the git policy (do not commit or push). Then submit it with the herdr skill's prompt-and-wait command.
 
-Wait for `idle`, then send a self-contained prompt built from `references/worker-prompt.md`: issue ID, title, description, acceptance criteria, the Gate-1-approved approach, blast radius, and the git policy (do not commit or push). Then submit and wait:
-
-```bash
-herdr agent prompt bead-worker "<dispatch text>" --wait --timeout 600000
-```
-
-- Watch for approval dialogs with `herdr agent wait bead-worker --until blocked`; read transcripts with `herdr agent read bead-worker --source recent-unwrapped --lines 120`. **Never answer a worker dialog yourself** — escalate to the user with the worker-dialog template.
+- Watch for approval dialogs and read transcripts with the herdr skill's wait and read commands. **Never answer a worker dialog yourself** — escalate to the user with the worker-dialog template.
 - On `DONE <id>`: verify independently before gating — `git diff --stat`, re-run the project's tests/lint/build, capture the actual output.
 - On `BLOCKED`, stall, or crash: close the worker and record notes. Unclaim only
   if no owned changes exist; otherwise retain `in_progress`/claim and record
