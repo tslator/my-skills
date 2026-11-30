@@ -1,0 +1,15 @@
+prompt,expected
+add unit tests for the slugify helper in isolation,python-unit-testing
+set up a fixture that builds fake users with factory_boy,python-test-fixtures-and-mocking
+run an end-to-end flow against a real postgres container,python-integration-testing
+write Given When Then scenarios for the checkout feature,python-behavior-driven-development
+my asyncio event loop is blocked by a CPU heavy function,python-async-programming
+speed up a CPU-bound image resize using a process pool,python-parallel-processing
+schedule a nightly job and retry failed jobs with Celery,python-background-jobs
+consume events from a Kafka topic with consumer groups,python-messaging-and-events
+read settings from environment variables and layered yaml files,python-configuration-management
+write a Dockerfile and health check for the service,python-deployment
+build a GitHub Actions matrix that runs tests on three Python versions,python-ci-cd
+publish the package wheel to PyPI,python-packaging-and-distribution
+orchestrate a fleet of worker agents to work through the beads backlog,fleet-orchestrator
+process beads one at a time with approval gates before each commit,fleet-bead-pilot

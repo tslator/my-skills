@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import check_skills
+from scripts import check_skills, check_triggers, install_skills
 
 
 def skill_text(name: str, description: str, dependency: str = "") -> str:
@@ -32,6 +32,53 @@ def skill_text(name: str, description: str, dependency: str = "") -> str:
     while len(lines) < 60:
         lines.append("<!-- fixture padding -->")
     return "\n".join(lines) + "\n"
+
+
+class CheckTriggersRouteTests(unittest.TestCase):
+    def test_unique_best_match_routes_to_that_skill(self) -> None:
+        triggers = {
+            "alpha-skill": check_triggers.tokens("Use when parsing YAML config files"),
+            "beta-skill": check_triggers.tokens("Use when scheduling nightly jobs"),
+        }
+        self.assertEqual(check_triggers.route("schedule the nightly job", triggers), "beta-skill")
+
+    def test_tied_best_match_is_not_routed(self) -> None:
+        triggers = {
+            "alpha-skill": check_triggers.tokens("Use when testing functions"),
+            "beta-skill": check_triggers.tokens("Use when testing classes"),
+        }
+        self.assertIsNone(check_triggers.route("testing", triggers))
+
+
+class DependencyClosureTests(unittest.TestCase):
+    @staticmethod
+    def flat(**deps: str) -> dict[str, tuple[str, dict]]:
+        """Build a flat catalog. Each value is 'area:dep;dep' or 'area:' (no deps)."""
+        catalog = {}
+        for slug, spec in deps.items():
+            subject, _, dependency_list = spec.partition(":")
+            catalog[slug] = (subject, {"Depends-on": dependency_list.replace(",", ";")})
+        return catalog
+
+    def test_transitive_prerequisites_are_added_with_parent_chain(self) -> None:
+        flat = self.flat(top="py:mid", mid="py:leaf", leaf="py:")
+        plan, added = install_skills.dependency_closure(["top"], flat)
+        self.assertEqual(plan, ["top", "mid", "leaf"])
+        self.assertEqual(added["leaf"], "dep of mid <- top")
+
+    def test_cross_area_dependency_is_not_followed(self) -> None:
+        flat = self.flat(top="py:other-area-skill", **{"other-area-skill": "c:"})
+        plan, _ = install_skills.dependency_closure(["top"], flat)
+        self.assertEqual(plan, ["top"])
+
+    def test_see_reference_in_description_is_not_followed(self) -> None:
+        flat = {
+            "top": ("py", {"Depends-on": "", "Brief description": "Not for x (see sibling)"}),
+            "sibling": ("py", {"Depends-on": ""}),
+        }
+        plan, added = install_skills.dependency_closure(["top"], flat)
+        self.assertEqual(plan, ["top"])
+        self.assertEqual(added, {})
 
 
 class CheckSkillsSemanticTests(unittest.TestCase):
@@ -190,6 +237,43 @@ class CheckSkillsSemanticTests(unittest.TestCase):
         errors: list[str] = []
         check_skills.check_area(self.area, errors, root=self.root)
         self.assertEqual(errors, [])
+
+
+    def test_duplicate_description_is_rejected(self) -> None:
+        self.write_area()
+        errors: list[str] = []
+        check_skills.check_unique_descriptions([self.area], errors, root=self.root)
+        self.assertTrue(
+            any("duplicate description" in error for error in errors),
+            errors,
+        )
+
+    def test_readme_count_mismatch_is_rejected(self) -> None:
+        self.write_area()
+        readme = self.area.parent / "README.md"
+        readme.write_text("- `probe-skills/` — probe (5 skills, see x)\n", encoding="utf-8")
+        errors: list[str] = []
+        check_skills.check_readme_counts([self.area], errors, readme=readme)
+        self.assertTrue(any("README says 5 skills" in e for e in errors), errors)
+
+    def test_not_for_pointing_to_unknown_slug_is_rejected(self) -> None:
+        self.write_area(
+            description="Use when x. Covers y. Not for z (see probe-missing).",
+        )
+        errors: list[str] = []
+        check_skills.check_not_for_targets([self.area], errors)
+        self.assertTrue(any("unknown slug 'probe-missing'" in e for e in errors), errors)
+
+    def test_orchestrator_missing_from_taxonomy_is_rejected(self) -> None:
+        self.write_area()
+        errors: list[str] = []
+        check_skills.check_orchestrators_listed(
+            [self.area], errors, orchestrators={"probe-missing"}
+        )
+        self.assertTrue(
+            any("'probe-missing' is not listed" in error for error in errors),
+            errors,
+        )
 
 
 if __name__ == "__main__":
