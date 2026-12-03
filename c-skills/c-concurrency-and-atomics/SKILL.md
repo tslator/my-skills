@@ -10,14 +10,16 @@ In: portable C11 threads and atomics, mutex and condvar discipline, memory order
 picking the one concurrency level a project uses.
 Out (see other skills): pthread attributes, affinity, naming, cancellation → c-threads-in-linux;
 RT scheduling → c-linux-realtime; kernel locking → c-kernel-synchronization; signals →
-c-processes-and-signals; TSan build flags → c-sanitizers-and-runtime-checks; C++ threading.
+c-processes-and-signals; TSan build flags → c-sanitizers-and-runtime-checks. C++ threading is
+a separate subject area, out of scope here.
+
+C only; C++-specific guidance is out of scope for this area.
 
 ## Workflow
 1. **Pick one abstraction level for the whole project** from the table below; mixing levels
    in one module hides the race from every tool.
-2. **Ask whether threads are needed at all**: single-threaded plus message passing beats every
-   lock; then prefer a mutex over lock-free, going lock-free only with a measured reason and a
-   verifier (see c-sanitizers-and-runtime-checks).
+2. **Ask whether threads are needed at all**: single-threaded + message passing beats every
+   lock; then a mutex; lock-free only with a measured reason and a verifier (see c-sanitizers-and-runtime-checks).
 3. **Write the synchronisation contract** before the code: which lock guards which data, the
    global lock order, and which memory order publishes each shared field.
 4. **Start at the strongest order** (`seq_cst` is the default); weaken to acquire/release only
@@ -49,8 +51,7 @@ thrd_create(&t, worker, &q);  /* worker: int (*)(void *) */
 thrd_join(t, &rc);            /* or thrd_detach(t): exactly one, per thread */
 ```
 `mtx_timed` is required for `cnd_timedwait` and `mtx_lock_for`; `mtx_trylock_ret` makes
-`mtx_trylock` return a portable status. If the target lacks `threads.h`, use pthreads for the
-whole project, not a shim that mixes both.
+`mtx_trylock` portable. If the target lacks `threads.h`, use pthreads project-wide, not a shim.
 
 ## C11 atomics and memory orders
 `_Atomic int ready;` and `atomic_int` are the same type; `_Atomic` qualifies any trivially
@@ -109,12 +110,9 @@ Use `_weak` inside a loop (spurious failure allowed, cheaper); `_strong` only ou
 - Prefer `atomic_compare_exchange_weak` inside a loop; `_strong` only outside loops.
 
 ## Done when
-- The project names one concurrency level, and no module mixes `threads.h`, pthreads, and
-  RTOS calls.
+- The project names one concurrency level; no module mixes `threads.h`, pthreads, RTOS calls.
 - Every shared field has a documented guard: a named mutex or a named memory order.
-- The TSan build (`-fsanitize=thread`) runs the full suite at two or more thread counts in a
-  seeded repeat loop and reports zero races (it cannot see atomics misuse in code that
-  bypasses the atomics it models).
-- The reproduction for every fixed concurrency bug fails without the fix and passes with
-  it, under TSan.
+- The TSan build (`-fsanitize=thread`) runs the suite at two or more thread counts in a seeded
+  repeat loop, zero races; TSan cannot see misuse in code that bypasses the atomics it models.
+- Every fixed concurrency bug has a reproduction that fails without the fix under TSan.
 - `perf c2c` shows no hit-line contention on hot atomics, or the padding is documented.
