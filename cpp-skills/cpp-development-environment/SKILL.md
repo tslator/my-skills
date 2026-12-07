@@ -1,0 +1,80 @@
+---
+name: cpp-development-environment
+description: Use when configuring editor tooling, clangd, and reproducible development environments for C++ work. Covers compile_commands.json generation, clangd configuration, formatter and linter wiring, containerized and devcontainer environments, debugger launch configuration. Not for CI pipeline layout (see cpp-ci-cd), compiler flag policy (see cpp-compiler-linker-usage), project layout (see cpp-project-setup).
+---
+
+# C++ Development Environment
+
+## Scope
+In: `compile_commands.json` generation, clangd installation and configuration, clang-format and clang-tidy wiring into editors and a checkable gate, devcontainer or container-based environments, debugger launch configuration for gdb and lldb.
+Out (see other skills): which warnings and tidy checks to enable → cpp-formatting-and-static-analysis; flag semantics → cpp-compiler-linker-usage; pipeline layout → cpp-ci-cd; directory layout → cpp-project-setup; compiler version pinning → cpp-toolchain-management; debugging technique itself → cpp-debugging-and-profiling.
+
+## Workflow
+1. **Generate `compile_commands.json` first** — every other tool keys off it. Use the table below; if the build cannot emit it, fix the build before configuring any editor.
+2. **Put it where tools look**: keep it in `build/` and symlink it to the repository root, or point clangd at the directory with `--compile-commands-dir`; never commit the file itself (absolute paths leak per machine).
+3. **Choose one language server**: clangd for gcc and clang builds; MSVC-only codebases may prefer cpptools because it parses `cl` semantics better. Never run two C++ language servers on one tree — disable cpptools IntelliSense (`C_Cpp.intelliSenseEngine: disabled`) when clangd is active.
+4. **Write `.clangd` only for what the compilation database cannot express** (a missing `-std=`, stripping foreign-target flags); duplicating build flags there guarantees drift from the real build.
+5. **Wire formatter and linter**: commit `.clang-format` and `.clang-tidy` at the repository root, enable format-on-save, and make the gate a command CI and pre-commit both run: `clang-format --dry-run -Werror $(git ls-files '*.cpp' '*.h')`. Pin the clang-format major version — output changes between releases.
+6. **Containerize when host toolchains drift**: a devcontainer or compose file whose image pins the same versions CI uses → cpp-toolchain-management.
+7. **Configure the debugger against a Debug build** (`-g3 -Og` or `-O0` on gcc/clang, `/Od /Zi` on MSVC) with a launch config that starts the test binary, not just the app.
+8. **Verify**: open a source file and clangd resolves every include including third-party headers, jumps to definitions across modules, the format gate exits 0, and a breakpoint in the test binary is hit within a minute of a cold clone.
+
+## compile_commands.json generation
+| Build system | Command | Note |
+|---|---|---|
+| CMake (Ninja or Makefiles) | `cmake -S . -B build -DCMAKE_EXPORT_COMPILE_COMMANDS=ON` | Visual Studio generators do not emit it; use `-G Ninja` |
+| Meson | automatic in `builddir/` | nothing to enable |
+| Bare Make | `bear -- make` | `bear` wraps the build and records invocations |
+| Bazel, xmake, others | their own export target | check the build tool before reaching for `bear` |
+
+## clangd, formatter, and linter configuration
+```yaml
+# .clangd — only what the compilation database cannot express
+CompileFlags:
+  CompilationDatabase: build
+  Add: [-std=c++20]
+  Remove: [-mcpu=*, -march=*]   # strip foreign-target flags when host clangd chokes
+Diagnostics:
+  ClangTidy:
+    Add: [bugprone-*, performance-*]
+InlayHints:
+  ParameterNames: true
+```
+```yaml
+# .clang-format — pick a base, then deviate minimally and document why
+BasedOnStyle: Google
+IndentWidth: 4
+ColumnLimit: 100
+```
+Keep clangd and clang-format from the same LLVM major release; a newer clang-format reformats code an older clang-diagnostics pass accepted. The checkable gate is `clang-format --dry-run -Werror` plus `clang-tidy -p build <files>`; the rule-set itself is owned by cpp-formatting-and-static-analysis.
+
+## Containers and debugger launch
+```jsonc
+// .devcontainer/devcontainer.json (excerpt)
+{ "image": "mcr.microsoft.com/devcontainers/cpp:debian12",
+  "customizations": { "vscode": { "extensions": [
+      "llvm-vs-code-extensions.vscode-clangd", "ms-vscode.cmake-tools" ] } },
+  "postCreateCommand": "cmake -S . -B build -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON" }
+```
+```jsonc
+// .vscode/launch.json (excerpt) — debug the test binary, not only the app
+{ "name": "Debug tests", "type": "cppdbg", "request": "launch",
+  "program": "${workspaceFolder}/build/tests/run_tests",
+  "cwd": "${workspaceFolder}", "MIMode": "gdb" }
+```
+On macOS use CodeLLDB (`"type": "lldb"`) or `cppdbg` with `MIMode: lldb`; on MSVC builds use the cppvsdbg debugger type instead.
+
+## Rules
+- Never commit `compile_commands.json`; it is generated, gitignored, and regenerated by one documented configure command.
+- Never run clangd and cpptools IntelliSense on the same tree; one language server per repository.
+- Never put build flags in `.clangd` that contradict the compilation database; fix the build, not the editor config.
+- Never let the editor be the only formatting gate; CI and pre-commit run the same pinned clang-format with `--dry-run -Werror`.
+- Never debug an optimized build by default; the launch config targets a Debug build with `-g3 -Og` or `/Od /Zi`.
+- Prefer pinning devcontainer images by digest and matching CI exactly; a floating tag silently changes clangd's parser and formatter output.
+
+## Done when
+- One documented configure command on a fresh clone produces `compile_commands.json`, and clangd resolves all includes including third-party headers with no red squiggles in any source file.
+- `clang-format --dry-run -Werror` over tracked sources exits 0 using the committed `.clang-format`.
+- `.clangd` and `.clang-tidy` exist at the repository root, or their absence is documented because the compilation database suffices.
+- The debugger launch configuration starts the test binary and stops at a breakpoint.
+- If a container is used, its toolchain versions match CI exactly, verified by `--version` output.

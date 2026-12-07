@@ -34,10 +34,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # Orchestrator skills are intentionally short (they only sequence sub-skills)
 # and their descriptions summarize orchestration instead of the full formula.
-ORCHESTRATORS = {"python-new-project", "web-new-project", "fleet-orchestrator", "c-new-project", "arch-diagram-workflow"}
+ORCHESTRATORS = {"python-new-project", "web-new-project", "fleet-orchestrator", "c-new-project", "arch-diagram-workflow", "cpp-new-project", "cpp-new-embedded-project", "cpp-new-linux-project"}
 
 # Tokens that look like slugs but are not (library names, config keys).
-IGNORE_TOKENS = {"python-docx", "c-skills", "c-ares", "arch-skills"}
+IGNORE_TOKENS = {"python-docx", "c-skills", "c-ares", "arch-skills", "cpp-skills"}
 
 MIN_LINES, MAX_LINES = 60, 120
 MAX_DESCRIPTION_CHARS = 600
