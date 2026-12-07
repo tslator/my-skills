@@ -54,8 +54,29 @@ ignore_missing_imports = true  # one entry per library, with a reason
 | Import for types only | `if TYPE_CHECKING:` block | runtime import causing cycles |
 | Backported features | `typing_extensions.Self` etc. | conditional imports per version |
 
+## Make invalid states unrepresentable
+Modeling choices that shrink the caller's legal inputs remove edge-case code and the tests for it:
+```python
+from enum import Enum
+from typing import Literal
+
+class Role(Enum):                      # closed set → Enum
+    ADMIN = "admin"
+    EDITOR = "editor"
+
+def users_with_role(role: Role) -> list[User]: ...
+# vs. role: str — every unknown role becomes a runtime edge case
+# you must validate, handle, and test.
+
+def resize(mode: Literal["fit", "fill"]) -> None: ...  # fixed options → Literal
+```
+- Closed, named set of options → `Enum`; fixed call options → `Literal`; open set → model it as open deliberately, with validation at the boundary (see python-application-security).
+- `bool` parameters that switch behavior usually mean two functions or an Enum — a `flag: bool` doubles every caller's state space.
+- Design interfaces so the happy flow is the easy call and invalid calls fail at type-check time, not in production.
+
 ## Rules
 - Never introduce `Any` to silence an error; if unavoidable, use `# type: ignore[<code>]` with a reason comment.
+- Prefer `Enum`/`Literal` over free-form `str` parameters for closed sets; a stringly-typed API needs runtime validation and tests for every invalid value.
 - Never blanket-disable `ignore_missing_imports` globally; one scoped override per library.
 - Type-only imports go under `if TYPE_CHECKING:`; `typing_extensions` only when the pinned Python version lacks the feature.
 - Checker configuration lives in `pyproject.toml` — one checker per project.

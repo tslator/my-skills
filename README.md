@@ -170,8 +170,9 @@ Current subject areas:
 - `c-skills/` — C development across hosted, Linux, and embedded work (91
   skills; see `c-skills/taxonomy.csv`; plan in
   `docs/c-skills-plan.md`)
-- `arch-skills/` — software architecture diagramming: planning, notation,
-  free/open-source tooling, rendering infrastructure, and validation (77
+- `arch-skills/` — software architecture diagramming and design process:
+  planning, notation, free/open-source tooling, rendering infrastructure,
+  validation, and design interviews (81
   skills; see `arch-skills/taxonomy.csv`; plan in `docs/arch-skills-plan.md`)
 - `cpp-skills/` — C++ development across hosted, Linux, embedded, and
   application work (66 skills; see `cpp-skills/taxonomy.csv`; inventory in

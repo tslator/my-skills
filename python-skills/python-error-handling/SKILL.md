@@ -49,6 +49,13 @@ except ProviderTimeout as exc:          # narrow: the one thing we can act on
 # unexpected errors propagate untouched — do not add `except Exception` here
 ```
 
+## Design-time edge-case enumeration
+Before building the taxonomy, enumerate the failure situations the system must handle correctly — write them down in the design doc, one line each:
+- Boundary crossings: network timeout mid-request, database connection lost, third-party 5xx, disk full, partial file written.
+- Domain invalidities: unknown id, expired session, duplicate submission, concurrent edit.
+- For each: decide **expected** (return value / result object) vs **exceptional** (error class), and the policy (fail fast, retry, fallback). That decision names the class in the taxonomy and the row in the retry table.
+An edge case with no decision is an unhandled crash waiting for production.
+
 ## Rules
 - Never swallow an exception silently; `except` bodies either handle, annotate-and-re-raise, or log-and-reraise.
 - Never `raise X` for a caught `Y` without `from Y`.

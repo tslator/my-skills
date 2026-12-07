@@ -48,6 +48,12 @@ Install `pytest-randomly` in the dev group so every run shuffles test order; if 
 | Input domain is broad, logic is pure | hypothesis `@given` |
 | Behavior depends on collaborator state | not a unit test → python-test-fixtures-and-mocking or python-integration-testing |
 
+## Test strategy stance
+When a design document (or a fresh feature) needs its testing approach decided:
+- **Don't chase 100% coverage at all costs.** During exploratory/MVP work, finish a basic version first so the feature can be evaluated; raise the ratchet once the design settles. Coverage is a diagnostic list, not a quota.
+- **Adopt the tester's mindset:** design interfaces so the happy flow is the easy call and edge cases are handled by construction (closed `Enum`/`Literal` inputs instead of free strings — see python-type-annotations). Every piece of code can break something; untested edge cases are design gaps, not just test gaps.
+- **Write tests assuming the code will change.** Assert on behavior and public contracts, not internals, so refactors don't rewrite the suite. Assume any line may be thrown away; don't over-invest test scaffolding in provisional code.
+
 ## Rules
 - Unit tests never touch the network, real databases, the wall clock, or `time.sleep`; inject clocks and randomness instead.
 - No ordering dependencies: the suite must pass under `pytest-randomly`.

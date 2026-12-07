@@ -50,6 +50,14 @@ hashed, needs_rehash = ph.hash(pw), ph.check_needs_rehash(stored)
 token_ok = hmac.compare_digest(sig_a, sig_b)                          # constant time
 ```
 
+## Pre-ship security gate
+Before a feature ships, answer these in the design doc or PR — a "no" blocks release:
+- Which trust boundaries does this feature add or widen (new endpoint, queue, upload, webhook, third-party callback)? Each has a validated schema (step 2).
+- Does it store, transmit, or derive new secrets or tokens? Each follows the lifecycle table above.
+- Does it change who can do what? The authz matrix test covers every new role × action pair.
+- Does it introduce a new dependency? pip-audit + name/typosquat check + minimal extras.
+- **Audit trigger:** new authn/authz code, payment or PII handling, cryptography choices, or a newly internet-exposed surface warrant a dedicated security review before shipping; internal CRUD usually does not. Record the decision either way.
+
 ## Rules
 - No secret outside env/secret manager; leak protocol = revoke → rotate → document.
 - No unvalidated input crosses a trust boundary; no dynamic dispatch on user strings without an allowlist.

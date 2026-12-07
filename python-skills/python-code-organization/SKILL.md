@@ -55,12 +55,21 @@ Everything not re-exported is private by convention: name it with a leading `_`.
 ## Decision rule: split a package
 Split when a package has two concepts that change for different reasons and are imported by different callers. A shared dependency alone is not a reason to split.
 
+## Size and shape heuristics
+Apply these when deciding what a module or class should look like:
+- **Functions over classes.** Functional code is simpler than object-oriented code, and Python supports it well. Reach for a class when you need an object representation of data, or when functions keep passing the same bundle of arguments around — that bundle is the class.
+- **Keep things small and simple.** Applies to modules, functions, methods, and the number of instance variables in a class. Small units are easier to read and easier to test.
+- **Separate creating a thing from using it.** Don't construct an object inside a function and immediately call methods on it; create it outside and pass it in as an argument. Construction-time dependencies become visible and replaceable (wiring patterns → python-design-patterns).
+- **Use abstraction at boundaries.** Depend on a `Protocol` (or an ABC when shared implementation is needed) instead of a concrete collaborator; removing a dependency removes the chance of breaking things when either side changes.
+- **The best refactoring is removing code.** Before adding a module, class, or parameter, check whether deleting the concept solves the problem instead.
+
 ## Rules
 - No import cycles between top-level packages — a cycle means a boundary is wrong.
 - Never import another package's private module (`_`-prefixed) or anything not in its `__all__`.
 - New shared code lives in the package that owns the concept; a new `utils`/`common` module requires a stated justification on the change.
 - Published packages declare `__all__` for every public module; internal packages declare it at package level at minimum.
 - A module's imports may only point at its own package, lower layers, or declared peer APIs.
+- Never construct a collaborator inside a function that uses it; accept it as an argument so callers and tests control the instance.
 
 ## Done when
 - import-linter (or equivalent) contracts pass and run in the local gate (see python-code-quality).

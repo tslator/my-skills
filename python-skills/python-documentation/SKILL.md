@@ -43,6 +43,7 @@ Every command in the README is executed in CI or tests; a stale quickstart is a 
 
 ## Decision records and onboarding
 - ADR format, one file per decision in `docs/adr/NNNN-title.md`: number, title, status (proposed/accepted/superseded-by-NNNN), context, decision, consequences. Accepted ADRs are immutable; new information gets a superseding ADR.
+- Feature design docs get two standing sections that are filled even when the answer is uncomfortable: **Limitations** (what this design cannot do or will break under, as the starting point for the next change) and **Extensions** (candidate future work, including speculative "moonshot" ideas). Both are cheap to write now and expensive to reconstruct later.
 - Onboarding doc contents: repo layout map, environment setup (the exact commands), how to run tests/lint/docs locally, code review and branch expectations, and a "first good issue" pointer.
 
 ## Failure modes

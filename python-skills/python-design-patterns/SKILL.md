@@ -49,6 +49,7 @@ def build_app() -> App:
 - `__new__`/metaclass singletons; adapters that only forward calls unchanged.
 
 ## Rules
+- Understand the problem before the pattern: the concepts, relationships, and axis of variation must be written down (design doc or ticket) before any pattern is chosen — patterns are phase two, not a starting vocabulary.
 - Every pattern introduced must name the current pain point it removes, in the change description.
 - Add at most one level of indirection per problem; two levels require review.
 - Prefer functions and dataclasses over class hierarchies when both fit.

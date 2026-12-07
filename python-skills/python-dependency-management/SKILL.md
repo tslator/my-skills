@@ -47,6 +47,18 @@ url = "https://pypi.example.com/simple"
 ```
 Credentials come from the environment or keyring — never from `pyproject.toml` or the lock file.
 
+## Third-party evaluation
+Adding a third-party library is a design decision — record one line per criterion before it enters `pyproject.toml`:
+| Criterion | What to check |
+|---|---|
+| Need | Can stdlib or an existing dependency already do this? (prefer no new dep) |
+| Maintenance | recent release cadence, open-issue triage, bus factor (single unmaintained author is a risk) |
+| License | compatible with the project's distribution model |
+| Footprint | transitive dependency count and native-extension weight |
+| Fit | API matches your usage; you won't need to fight it or fork it |
+| Trust | name checked against typosquats, known CVE history, responsive maintainers (see python-application-security) |
+Prefer boring, widely-used libraries over clever ones; a third-party dependency is scope you no longer control.
+
 ## Rules
 - One toolchain and one lock file per project. Never mix (e.g., poetry lock + requirements.txt).
 - Never hand-edit a lock file; regenerate it.
