@@ -1,6 +1,6 @@
 ---
 name: arch-layered-ports-adapters
-description: Use when visualizing layers, hexagonal ports-and-adapters structure, or dependency direction. Covers ports, adapters, allowed versus observed dependencies and forbidding silent abstraction mixing. Not for C4 decomposition (see arch-c4-container-views), checking violations against code (see arch-validate-implementation-evidence).
+description: Use when visualizing layers, hexagonal ports-and-adapters structure, or dependency direction. Covers ports, adapters, allowed versus observed dependencies and forbidding silent abstraction mixing. Not for C4 decomposition (see arch-c4-container-views), checking violations against code (see arch-validate-implementation-evidence), applying the pattern in code (see arch-ports-adapters).
 ---
 
 # Create Layered and Ports-and-Adapters Views
@@ -12,7 +12,8 @@ direction.
 Out (see other skills): C4 deployable decomposition →
 `arch-c4-container-views`; verifying claimed vs actual imports in code →
 `arch-validate-implementation-evidence`; package-level cycle detection →
-`arch-package-diagrams`.
+`arch-package-diagrams`; applying the pattern in code →
+`arch-ports-adapters`.
 
 ## Workflow
 1. **Pick the model the code actually uses.** Classic layers (UI → service →
