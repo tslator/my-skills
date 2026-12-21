@@ -57,6 +57,18 @@ class CheckTriggersRouteTests(unittest.TestCase):
             "beta-skill": check_triggers.tokens("Use when testing classes"),
         }
         self.assertIsNone(check_triggers.route("testing", triggers))
+        result = check_triggers.route_result("testing", triggers)
+        self.assertEqual(result.outcome, "tie")
+        self.assertIsNone(result.skill)
+
+    def test_no_match_is_distinct_from_a_tied_route(self) -> None:
+        triggers = {
+            "alpha-skill": check_triggers.tokens("Use when parsing YAML config files"),
+            "beta-skill": check_triggers.tokens("Use when scheduling nightly jobs"),
+        }
+        result = check_triggers.route_result("recommend a lentil recipe", triggers)
+        self.assertEqual(result.outcome, "no_match")
+        self.assertIsNone(result.skill)
 
 
 class DependencyClosureTests(unittest.TestCase):

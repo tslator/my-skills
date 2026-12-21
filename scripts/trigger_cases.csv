@@ -1,14 +1,24 @@
-prompt,expected
-set up a fixture that builds fake users with factory_boy,python-test-fixtures-and-mocking
-run an end-to-end flow against a real postgres container,python-integration-testing
-write Given When Then scenarios for the checkout feature,python-behavior-driven-development
-my asyncio event loop is blocked by a CPU heavy function,python-async-programming
-speed up a CPU-bound image resize using a process pool,python-parallel-processing
-schedule a nightly job and retry failed jobs with Celery,python-background-jobs
-consume events from a Kafka topic with consumer groups,python-messaging-and-events
-read settings from environment variables and layered yaml files,python-configuration-management
-write a Dockerfile and health check for the service,python-deployment
-build a GitHub Actions matrix that runs tests on three Python versions,python-ci-cd
-publish the package wheel to PyPI,python-packaging-and-distribution
-orchestrate a fleet of worker agents to work through the beads backlog,fleet-orchestrator
-process beads one at a time with approval gates before each commit,fleet-bead-pilot
+category,prompt,expected_outcome,expected_route
+positive,build pytest fixtures and factory_boy factories that create reusable fake user objects for tests,route,python-test-fixtures-and-mocking
+positive,run an end-to-end flow against a real postgres container,route,python-integration-testing
+positive,write Given When Then scenarios for the checkout feature,route,python-behavior-driven-development
+positive,schedule a nightly job and retry failed jobs with Celery,route,python-background-jobs
+near-match,my asyncio event loop stops responding while CPU-heavy image transforms run; move them off the event loop,route,python-async-programming
+positive,speed up a CPU-bound image resize using a process pool,route,python-parallel-processing
+positive,consume events from a Kafka topic with consumer groups,route,python-messaging-and-events
+near-match,read settings from environment variables and layered yaml files,route,python-configuration-management
+positive,write a Dockerfile and health check for the service,route,python-deployment
+positive,build a GitHub Actions matrix that runs tests on three Python versions,route,python-ci-cd
+positive,publish the package wheel to PyPI,route,python-packaging-and-distribution
+positive,orchestrate a fleet of worker agents to work through the beads backlog,route,fleet-orchestrator
+positive,process beads one at a time with approval gates before each commit,route,fleet-bead-pilot
+positive,create a C4 context view showing users external systems and the system boundary,route,arch-c4-landscape-context
+overlap,build a C4 container view showing applications services data stores responsibilities and communication paths,route,arch-c4-container-views
+near-match,make a C++ type own resources explicitly and clean up deterministically with unique_ptr,route,cpp-raii-and-ownership
+overlap,choose among Make CMake Meson with Ninja and autotools for a new C library,route,c-build-system-selection
+positive,use fopen and fclose for portable buffered file IO in C,route,c-file-and-stream-io
+positive,build an htmx form that swaps a server response into a target element,route,web-htmx
+overlap,use htmx hx-trigger and hx-target with out-of-band swaps for server responses,route,web-htmx
+positive,enable selected skills globally and for this project after resolving taxonomy dependencies,route,meta-skill-library-admin
+negative,suggest a dinner menu with lentils,no_match,
+ambiguous,help me with testing,tie,
