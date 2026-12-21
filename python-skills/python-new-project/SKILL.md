@@ -3,6 +3,8 @@ name: python-new-project
 description: Use when the user asks to create a new Python project without narrowing scope. Orchestrates project setup, dependencies, quality, typing, testing, CI, and docs into a profile-selected complete project. Not for layout/environment work on an existing project (see python-project-setup).
 ---
 
+<!-- skill-type: orchestrator -->
+
 # Python New Project (Orchestrator)
 
 ## Scope

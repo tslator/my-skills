@@ -4,6 +4,8 @@ description: Use when the user asks to create a new general-purpose C++ project 
 Depends-on: cpp-project-setup; cpp-cmake; cpp-code-organization; cpp-unit-testing; cpp-ci-cd; cpp-documentation
 ---
 
+<!-- skill-type: orchestrator -->
+
 # New C++ Project (Orchestrator)
 
 ## Scope

@@ -66,6 +66,10 @@ after the decision they support.>
 
 An orchestrator (e.g., `python-new-project`) keeps the same skeleton but:
 
+- Place `<!-- skill-type: orchestrator -->` on its own line immediately after
+  the frontmatter, before the title. This marker exempts the skill from the
+  60–120 line limit and the `Covers`/`Not for` description clauses; `Use when`
+  and all other checks still apply.
 - Workflow steps are *apply skill X*, in dependency order — never inline
   content owned by sub-skills (no tool names, no config snippets).
 - Add a **Profiles** section mapping project type × depth, and state defaults

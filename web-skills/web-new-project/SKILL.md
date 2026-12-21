@@ -3,6 +3,8 @@ name: web-new-project
 description: Use when the user asks to start a new web project without narrowing scope. Orchestrates foundation, practices, templating, htmx, styling, security, testing, and delivery into a profile-selected starter. Not for existing-project setup work (see web-project-setup).
 ---
 
+<!-- skill-type: orchestrator -->
+
 # Web New Project (Orchestrator)
 
 ## Scope

@@ -347,16 +347,63 @@ class CheckSkillsSemanticTests(unittest.TestCase):
         check_skills.check_not_for_targets([self.area], errors)
         self.assertTrue(any("unknown slug 'probe-missing'" in e for e in errors), errors)
 
-    def test_orchestrator_missing_from_taxonomy_is_rejected(self) -> None:
-        self.write_area()
+    def write_short_skill(self, slug: str, marked: bool, listed: bool = True) -> Path:
+        area = self.root / f"{slug.split('-')[0]}-skills"
+        area.mkdir(exist_ok=True)
+        description = "Use when orchestrating fixtures."
+        with (area / "taxonomy.csv").open("w", newline="") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(
+                ["Classification", "Skill", "Slug", "Status", "Depends-on", "Brief description"]
+            )
+            if listed:
+                writer.writerow(["Fixture", "Orchestrator", slug, "ready", "", description])
+        skill_dir = area / slug
+        skill_dir.mkdir()
+        text = skill_text(slug, description).replace("<!-- fixture padding -->\n", "")
+        if marked:
+            text = text.replace("---\n\n#", "---\n\n<!-- skill-type: orchestrator -->\n\n#", 1)
+        (skill_dir / "SKILL.md").write_text(text)
+        return area
+
+    def test_added_and_renamed_orchestrators_are_detected_by_marker(self) -> None:
+        old_slug, new_slug = "probe-new-orchestrator", "probe-renamed-orchestrator"
+        area = self.write_short_skill(old_slug, marked=True)
         errors: list[str] = []
-        check_skills.check_orchestrators_listed(
-            [self.area], errors, orchestrators={"probe-missing"}
-        )
-        self.assertTrue(
-            any("'probe-missing' is not listed" in error for error in errors),
-            errors,
-        )
+        check_skills.check_area(area, errors, root=self.root)
+        self.assertEqual([], errors)
+
+        (area / old_slug).rename(area / new_slug)
+        for path in (area / "taxonomy.csv", area / new_slug / "SKILL.md"):
+            path.write_text(path.read_text().replace(old_slug, new_slug))
+        check_skills.check_area(area, errors, root=self.root)
+        self.assertEqual([], errors)
+
+    def test_unmarked_former_orchestrator_gets_normal_checks(self) -> None:
+        area = self.write_short_skill("python-new-project", marked=False)
+        errors: list[str] = []
+        check_skills.check_area(area, errors, root=self.root)
+        self.assertTrue(any("lines, expected 60-120" in error for error in errors), errors)
+        self.assertTrue(any("description missing '. Covers' clause" in error for error in errors), errors)
+
+    def test_marked_orchestrator_missing_from_taxonomy_is_rejected(self) -> None:
+        area = self.write_short_skill("probe-missing", marked=True, listed=False)
+        errors: list[str] = []
+        check_skills.check_area(area, errors, root=self.root)
+        self.assertTrue(any("probe-missing: no row in taxonomy.csv" in error for error in errors), errors)
+
+    def test_normal_skill_length_boundaries_are_unchanged(self) -> None:
+        self.write_area()
+        path = self.area / "probe-base" / "SKILL.md"
+        original = path.read_text().splitlines()
+        for length in (59, 60, 120, 121):
+            with self.subTest(length=length):
+                lines = (original + ["<!-- fixture padding -->"] * 61)[:length]
+                path.write_text("\n".join(lines) + "\n")
+                errors: list[str] = []
+                check_skills.check_area(self.area, errors, root=self.root)
+                length_errors = [error for error in errors if "lines, expected 60-120" in error]
+                self.assertEqual(bool(length_errors), length in (59, 121), errors)
 
 
 if __name__ == "__main__":

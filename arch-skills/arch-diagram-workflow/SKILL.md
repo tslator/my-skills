@@ -4,6 +4,8 @@ description: Use when asked to produce architecture diagrams without a fully spe
 Depends-on: arch-diagram-purpose
 ---
 
+<!-- skill-type: orchestrator -->
+
 # Diagram Workflow Orchestrator
 
 ## Scope

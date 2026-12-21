@@ -3,6 +3,8 @@ name: c-new-project
 description: Use when the user asks to create a new C project without narrowing scope. Orchestrates project foundation, build-system choice, layout, compiler flags, testing, CI, and documentation with profiles for hosted library, command-line tool, firmware, and kernel module. Not for existing-project layout work (see c-project-setup).
 ---
 
+<!-- skill-type: orchestrator -->
+
 # New C Project (Orchestrator)
 
 ## Scope

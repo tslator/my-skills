@@ -33,7 +33,7 @@ All skills live in `<subject>-skills/<slug>/SKILL.md` (one folder per subject ar
   Every "Not for" clause names the skill that owns the excluded concern, so adjacent skills never double-trigger.
 - **`Depends-on` means prerequisite, not related topic**: only list a slug when the skill is incomplete or misleading without it (orchestrators composing sub-skills are the usual case). `Not for … (see …)` references are routing pointers and must never be copied into `Depends-on`.
 - **Cross-references**: always by slug, never by prose.
-- **Length**: 60–120 lines per skill; split (and link both ways) before exceeding.
+- **Length**: 60–120 lines per skill; split (and link both ways) before exceeding. Mark orchestrators as specified in `SKILL_TEMPLATE.md` to exempt them from length and selected description checks.
 
 ## Command Authoring Conventions
 

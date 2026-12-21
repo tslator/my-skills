@@ -8,7 +8,7 @@ A subject area is any top-level `<subject>-skills/` folder containing a
   name, and its slug carries the subject prefix;
 - the frontmatter `description` follows the formula
   `Use when <trigger>. Covers <X, Y>. Not for <Z> (see <skill-slug>).`;
-- length is 60-120 lines (orchestrators are exempt, see ORCHESTRATORS);
+- length is 60-120 lines (marked orchestrators are exempt);
 - every slug reference inside SKILL.md files and every `Depends-on` entry in
   the taxonomy resolves to a slug in the same subject area;
 - the `Depends-on` graph is a DAG (a cycle means bidirectional routing
@@ -32,9 +32,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Orchestrator skills are intentionally short (they only sequence sub-skills)
-# and their descriptions summarize orchestration instead of the full formula.
-ORCHESTRATORS = {"python-new-project", "web-new-project", "fleet-orchestrator", "c-new-project", "arch-diagram-workflow", "cpp-new-project", "cpp-new-embedded-project", "cpp-new-linux-project"}
+ORCHESTRATOR_MARKER = "<!-- skill-type: orchestrator -->"
 
 # Tokens that look like slugs but are not (library names, config keys).
 IGNORE_TOKENS = {"python-docx", "c-skills", "c-ares", "arch-skills", "cpp-skills"}
@@ -218,10 +216,12 @@ def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
             errors.append(f"{path.relative_to(root)}: slug lacks '{prefix}' prefix")
 
         desc = fm.get("description", "")
+        after_frontmatter = text.split("\n---\n", 1)[1].lstrip("\n")
+        is_orchestrator = after_frontmatter.splitlines()[:1] == [ORCHESTRATOR_MARKER]
         relative_path = path.relative_to(root)
         check_routing_owner(str(relative_path), desc, errors)
         fragments = ["Use when "]
-        if slug not in ORCHESTRATORS:
+        if not is_orchestrator:
             fragments += [". Covers ", ". Not for "]
         for fragment in fragments:
             if fragment not in f"{desc}.":
@@ -244,7 +244,7 @@ def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
             )
 
         n = len(lines)
-        if slug not in ORCHESTRATORS and not MIN_LINES <= n <= MAX_LINES:
+        if not is_orchestrator and not MIN_LINES <= n <= MAX_LINES:
             errors.append(f"{relative_path}: {n} lines, expected {MIN_LINES}-{MAX_LINES}")
 
         if "Depends-on" in fm:
@@ -300,22 +300,6 @@ def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
         errors.append(
             f"{area.name}/taxonomy.csv: Depends-on cycle: {path}"
         )
-
-
-def check_orchestrators_listed(
-    areas: list[Path],
-    errors: list[str],
-    orchestrators: set[str] = ORCHESTRATORS,
-) -> None:
-    """Report orchestrators named in ORCHESTRATORS that no taxonomy.csv lists."""
-    listed: set[str] = set()
-    for area in areas:
-        taxonomy = area / "taxonomy.csv"
-        if taxonomy.is_file():
-            with taxonomy.open(newline="", encoding="utf-8-sig") as handle:
-                listed |= {row["Slug"] for row in csv.DictReader(handle)}
-    for slug in sorted(orchestrators - listed):
-        errors.append(f"orchestrator '{slug}' is not listed in any taxonomy.csv")
 
 
 def check_readme_counts(
@@ -395,7 +379,6 @@ def main() -> int:
     for area in areas:
         check_area(area, errors)
     check_unique_descriptions(areas, errors)
-    check_orchestrators_listed(areas, errors)
     check_readme_counts(areas, errors)
     check_not_for_targets(areas, errors)
 

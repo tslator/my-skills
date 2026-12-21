@@ -4,6 +4,8 @@ description: Use when the user asks to create a new C++ embedded or firmware pro
 Depends-on: cpp-embedded-project-setup; cpp-hardware-abstraction; cpp-embedded-verification; cpp-ci-cd
 ---
 
+<!-- skill-type: orchestrator -->
+
 # New C++ Embedded Project (Orchestrator)
 
 ## Scope

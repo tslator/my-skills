@@ -4,6 +4,8 @@ description: Use when the user asks to create a new C++ Linux application or ser
 Depends-on: cpp-project-setup; cpp-linux-services-and-diagnostics; cpp-integration-testing; cpp-ci-cd; cpp-release-and-deployment
 ---
 
+<!-- skill-type: orchestrator -->
+
 # New C++ Linux Application or Service (Orchestrator)
 
 ## Scope
