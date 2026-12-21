@@ -225,8 +225,10 @@ Validation after editing a description: `python3 scripts/check_skills.py --sync`
 regenerates each taxonomy Brief description from its SKILL.md frontmatter; the
 validator fails when they differ.
 
-Checks layout, frontmatter, description formula, length, cross-references, and
-taxonomy↔directory sync for every subject area. Run it after any skill change.
+Checks layout, frontmatter, description formula, length, cross-references,
+declared bundled files and their HTTP catalog availability, and taxonomy↔directory
+sync for every subject area. See `SKILL_TEMPLATE.md` for the bundled-file
+reference convention. Run it after any skill change.
 
 ## Installer contract
 

@@ -1,12 +1,16 @@
+import json
 import os
 import subprocess
 import sys
 import tempfile
 import unittest
+from argparse import Namespace
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts import install_skills
+from scripts import check_skills, install_skills
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -132,6 +136,52 @@ class InstallerTargetTests(unittest.TestCase):
         self.assertTrue(
             (root / "fleet-bead-pilot" / "references" / "gate-templates.md").is_file()
         )
+
+    def test_bundled_references_survive_project_installs_for_both_targets(self) -> None:
+        for target, target_dir in (("copilot", ".github"), ("opencode", ".opencode")):
+            with self.subTest(target=target):
+                result = self.run_installer("install", "fleet-bead-pilot", "--target", target)
+                self.assertEqual(0, result.returncode, result.stderr)
+                skill = self.project / target_dir / "skills" / "fleet-bead-pilot" / "SKILL.md"
+                errors: list[str] = []
+                check_skills.check_skill_resources(skill, skill.read_text(), errors, self.project)
+                self.assertEqual([], errors)
+                (skill.parent / "references" / "worker-prompt.md").unlink()
+                check_skills.check_skill_resources(skill, skill.read_text(), errors, self.project)
+                self.assertTrue(any("worker-prompt.md" in error for error in errors), errors)
+
+    def test_catalog_publishes_referenced_files_and_rejects_excluded_reference(self) -> None:
+        skill = self.root / "probe-skills" / "probe-bundle"
+        (skill / "references").mkdir(parents=True)
+        (skill / "references" / "guide.md").write_text("guide")
+        (skill / ".private").mkdir()
+        (skill / ".private" / "secret.md").write_text("not published")
+        path = skill / "SKILL.md"
+        path.write_text("[guide](references/guide.md)\n")
+        catalog = {"probe": {"probe-bundle": {"Status": "ready"}}}
+        with patch.object(install_skills, "ROOT", self.root):
+            with redirect_stdout(StringIO()):
+                result = install_skills.cmd_catalog(
+                    Namespace(out="catalog", subject="probe"), catalog
+                )
+        self.assertEqual(0, result)
+        out = self.root / "catalog"
+        entries = json.loads((out / "index.json").read_text())["skills"]
+        self.assertIn("references/guide.md", entries[0]["files"])
+        self.assertNotIn(".private/secret.md", entries[0]["files"])
+        published_skill = out / "probe-bundle" / "SKILL.md"
+        self.assertEqual("guide", (published_skill.parent / "references" / "guide.md").read_text())
+        errors: list[str] = []
+        check_skills.check_skill_resources(path, path.read_text(), errors, self.root)
+        self.assertEqual([], errors)
+        check_skills.check_skill_resources(
+            published_skill, published_skill.read_text(), errors, self.root
+        )
+        self.assertEqual([], errors)
+        path.write_text(path.read_text() + "[hidden](.private/secret.md)\n")
+        check_skills.check_skill_resources(path, path.read_text(), errors, self.root)
+        self.assertTrue(any(".private/secret.md" in error and "catalog" in error
+                            for error in errors), errors)
 
     def test_opencode_install_still_uses_its_own_project_location(self) -> None:
         result = self.run_installer("install", "python-error-handling")

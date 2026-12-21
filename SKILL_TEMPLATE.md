@@ -15,6 +15,13 @@ Conventions this template enforces:
   Every "Not for" clause must name the skill that owns the excluded concern.
   Quote descriptions containing `: ` or ` #` so they remain valid YAML.
 - **Cross-references**: always by slug, never by prose description.
+- **Bundled files**: use a single-line relative Markdown link such as
+  `[guide](references/guide.md)`, or an inline code path starting with
+  `references/`, `./references/`, `./scripts/`, or `./resources/`. Paths are
+  relative to the skill directory, must match exact case, and must be files
+  included in the HTTP catalog. Do not use `..`, hidden paths, or
+  `__pycache__`. Fenced examples, external URLs, and project paths such as
+  `scripts/checkpatch.pl` are not checked as bundled files.
 - **Length**: aim for 60–120 lines. If a section needs more, the skill is
   probably two skills — split it and link both ways.
 

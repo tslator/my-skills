@@ -221,6 +221,43 @@ class CheckSkillsSemanticTests(unittest.TestCase):
         check_skills.check_area(self.area, errors, root=self.root)
         self.assertEqual([], errors)
 
+    def test_bundled_references_are_checked_in_skill_context(self) -> None:
+        self.write_area()
+        skill = self.area / "probe-base"
+        (skill / "references").mkdir()
+        (skill / "references" / "Guide.md").write_text("guide")
+        (skill / "scripts").mkdir()
+        (skill / "scripts" / "run.sh").write_text("script")
+        path = skill / "SKILL.md"
+        path.write_text(path.read_text() + (
+            "\n[guide](references/Guide.md#intro) and `./scripts/run.sh`.\n"
+            "`references/Missing.md` and [wrong](references/guide.md).\n"
+            "`scripts/project-script.sh`, `./bootstrap`, and [external](https://example.com/doc).\n"
+            "```markdown\n[example](../project/example.md)\n```\n"
+        ))
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertEqual(2, len(errors), errors)
+        self.assertTrue(any("references/Missing.md" in error for error in errors), errors)
+        self.assertTrue(any("references/guide.md" in error and "case" in error
+                            for error in errors), errors)
+
+    def test_reference_must_be_contained_and_published(self) -> None:
+        self.write_area()
+        skill = self.area / "probe-base"
+        (skill / ".private").mkdir()
+        (skill / ".private" / "notes.md").write_text("not published")
+        path = skill / "SKILL.md"
+        path.write_text(path.read_text() + (
+            "\n[private](.private/notes.md) and [outside](../other.md).\n"
+        ))
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(any(".private/notes.md" in error and "catalog" in error
+                            for error in errors), errors)
+        self.assertTrue(any("../other.md" in error and "skill directory" in error
+                            for error in errors), errors)
+
     def test_generic_not_for_owner_is_rejected_in_frontmatter_and_taxonomy(self) -> None:
         generic = (
             "Use when testing fixtures. Covers semantic checks. "

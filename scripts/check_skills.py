@@ -11,6 +11,8 @@ A subject area is any top-level `<subject>-skills/` folder containing a
 - length is 60-120 lines (marked orchestrators are exempt);
 - every slug reference inside SKILL.md files and every `Depends-on` entry in
   the taxonomy resolves to a slug in the same subject area;
+- declared skill-relative resources exist with exact case and are publishable
+  in an HTTP catalog;
 - the `Depends-on` graph is a DAG (a cycle means bidirectional routing
   references leaked into what should be true prerequisites);
 - taxonomy rows and skill directories are in sync (rows with Status "planned"
@@ -29,6 +31,12 @@ import io
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+if __package__:
+    from .install_skills import catalog_skill_files
+else:
+    from install_skills import catalog_skill_files
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -169,6 +177,69 @@ def check_routing_owner(label: str, description: str, errors: list[str]) -> None
         )
 
 
+def check_skill_resources(path: Path, text: str, errors: list[str], root: Path) -> None:
+    """Validate declared skill-relative files against the catalog's file set."""
+    skill_dir = path.parent
+    published: set[str] | None = None
+    fence_char = ""
+    fence_length = 0
+    for lineno, line in enumerate(text.splitlines(), 1):
+        fence = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            marker = fence.group(1)
+            if not fence_char:
+                fence_char, fence_length = marker[0], len(marker)
+            elif marker[0] == fence_char and len(marker) >= fence_length:
+                fence_char = ""
+            continue
+        if fence_char:
+            continue
+
+        candidates = []
+
+        def inline_code(match: re.Match[str]) -> str:
+            code = match.group(1)
+            if code.startswith(("references/", "./references/", "./scripts/", "./resources/")) and not any(
+                char.isspace() for char in code
+            ):
+                candidates.append(code)
+            return ""
+
+        prose = re.sub(r"`([^`]+)`", inline_code, line)
+        candidates.extend(re.findall(r"\[[^]]+\]\(\s*<?([^\s)>]+)>?(?:\s+[^)]*)?\)", prose))
+        for candidate in candidates:
+            url = urlsplit(candidate)
+            if url.scheme or url.netloc or not url.path or url.path.startswith("/"):
+                continue
+            relative = Path(unquote(url.path))
+            label = f"{path.relative_to(root)}:{lineno}: resource '{candidate}'"
+            if ".." in relative.parts:
+                errors.append(f"{label} must stay within its skill directory")
+                continue
+            current = skill_dir
+            for part in relative.parts:
+                names = {entry.name for entry in current.iterdir()} if current.is_dir() else set()
+                if part not in names:
+                    case_match = next((name for name in sorted(names)
+                                       if name.casefold() == part.casefold()), None)
+                    if case_match:
+                        errors.append(f"{label} has a case mismatch: '{part}' should be '{case_match}'")
+                    else:
+                        errors.append(f"{label} does not exist")
+                    break
+                current = current / part
+            else:
+                if not current.resolve().is_relative_to(skill_dir.resolve()):
+                    errors.append(f"{label} must stay within its skill directory")
+                elif not current.is_file():
+                    errors.append(f"{label} is not a file")
+                else:
+                    if published is None:
+                        published = set(catalog_skill_files(skill_dir))
+                    if relative.as_posix() not in published:
+                        errors.append(f"{label} is not included in the HTTP catalog")
+
+
 def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
     subject = area.name[: -len("-skills")]
     prefix = subject + "-"
@@ -207,6 +278,7 @@ def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
         if fm is None:
             errors.append(f"{path.relative_to(root)}: missing frontmatter")
             continue
+        check_skill_resources(path, text, errors, root)
         if fm.get("name") != slug:
             errors.append(
                 f"{path.relative_to(root)}: frontmatter name "
