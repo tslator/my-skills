@@ -1,16 +1,20 @@
 ---
 name: python-async-programming
-description: Use when handling concurrent I/O in a single process with asyncio. Covers event loops, tasks, structured concurrency, async primitives, isolating blocking code. Not for CPU-bound work (see python-parallel-processing), WebSocket/SSE protocols (see python-real-time-communication), deferred work (see python-background-jobs).
+description: Use when handling concurrent I/O in a single process with CPython asyncio. Covers event loops, tasks, structured concurrency, async primitives, and isolating blocking code. Not for CPU-bound work (see python-parallel-processing), WebSocket/SSE protocols (see python-real-time-communication), deferred work (see python-background-jobs), or MicroPython IRQ/cooperative runtime behavior (see python-micropython-concurrency).
 ---
 
 # Python Async Programming
 
 ## Scope
 In: event-loop usage, task management, structured concurrency, async primitives, isolating blocking code.
-Out (see other skills): CPU-bound concurrency → python-parallel-processing; WebSocket/SSE protocols → python-real-time-communication; queued/deferred work → python-background-jobs; general context-manager discipline → python-resource-management.
+Out (see other skills): CPU-bound concurrency → python-parallel-processing; WebSocket/SSE protocols → python-real-time-communication; queued/deferred work → python-background-jobs; general context-manager discipline → python-resource-management; MicroPython ticks, IRQs and cooperative runtime behavior → python-micropython-concurrency.
 
 ## Workflow
-1. **Confirm asyncio is the tool**: many concurrent I/O waits in one process (fan-out calls, many connections). CPU-bound → python-parallel-processing; work that must survive restarts → python-background-jobs.
+1. **Confirm the runtime and tool**: MicroPython ticks, IRQ callbacks and
+   cooperative event-loop behavior → python-micropython-concurrency. In
+   CPython, use asyncio for many concurrent I/O waits (fan-out calls, many
+   connections); CPU-bound → python-parallel-processing; restartable work →
+   python-background-jobs.
 2. **Structure by default.** Use `asyncio.TaskGroup` (3.11+): children are awaited, and the first failure cancels siblings and propagates as an `ExceptionGroup`. Bare `create_task` only when a task intentionally outlives the scope — and then keep a strong reference (unreferenced tasks get garbage-collected mid-flight).
 3. **Cancellation is the contract.** Every `await` is a cancellation point: clean up in `finally`/`async with`; catch `CancelledError` only to re-raise. Timeouts via `asyncio.timeout(...)` context; `TimeoutError` is an expected branch, not a crash.
 4. **Isolate blocking code.** One `requests.get` or `time.sleep` inside a coroutine stalls the whole loop — wrap blocking calls in `asyncio.to_thread` (or a dedicated executor) and prefer async-native drivers/SDKs.

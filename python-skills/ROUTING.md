@@ -39,3 +39,22 @@ overlapping cluster. Each row names the skill that owns the concern. The
 
 Rule of thumb: configuration decides what the app reads at startup;
 deployment decides where and how the process runs.
+
+## MicroPython and embedded Python
+
+| If the task is…                                                   | Use                                |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| MicroPython language/runtime compatibility, dependencies, or heap | python-micropython                 |
+| `machine` APIs, pin mapping, wiring, or peripheral protocols      | python-micropython-peripherals     |
+| Ticks, IRQs, shared state, `schedule`, or MicroPython `asyncio`    | python-micropython-concurrency     |
+| Firmware, flashing, REPL, boot/reset, device files, or cleanup    | python-micropython-device-workflow |
+| Host/device test boundaries, fault injection, or target evidence  | python-micropython-testing         |
+| MicroPython network, socket, stream, or TLS behavior              | python-micropython-networking      |
+| CPython on a single-board Linux computer                           | python-project-setup               |
+| Host-side pytest design with no device claim                       | python-unit-testing                 |
+| CPython asyncio with normal process/runtime assumptions            | python-async-programming            |
+
+MicroPython is a target runtime, not a smaller installation of CPython.
+CircuitPython is a separate implementation with a separate API ecosystem and
+is outside these routes. C/C++ firmware and native firmware extensions also
+belong to their subject areas; do not add cross-area `Depends-on` edges.

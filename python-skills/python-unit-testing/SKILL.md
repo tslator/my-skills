@@ -1,16 +1,20 @@
 ---
 name: python-unit-testing
-description: Use when testing individual functions and classes with isolated dependencies. Covers pytest structure, parametrization, coverage policy, property-based testing with hypothesis, test organization. Not for test doubles and data factories (see python-test-fixtures-and-mocking), cross-component tests (see python-integration-testing), pipeline execution (see python-ci-cd).
+description: Use when testing individual Python functions and classes with isolated dependencies. Covers pytest structure, parametrization, coverage policy, property-based testing with hypothesis, and test organization. Not for test doubles and data factories (see python-test-fixtures-and-mocking), cross-component tests (see python-integration-testing), pipeline execution (see python-ci-cd), or MicroPython target/evidence strategy (see python-micropython-testing).
 ---
 
 # Python Unit Testing
 
 ## Scope
 In: pytest structure and selection, parametrization, coverage policy, property-based testing, test layout and naming.
-Out (see other skills): test doubles, mocks, data factories → python-test-fixtures-and-mocking; tests spanning multiple components or real services → python-integration-testing; running tests in pipelines → python-ci-cd.
+Out (see other skills): test doubles, mocks, data factories → python-test-fixtures-and-mocking; tests spanning multiple components or real services → python-integration-testing; running tests in pipelines → python-ci-cd; MicroPython host/device evidence boundaries → python-micropython-testing.
 
 ## Workflow
-1. **Detect the runner.** pytest is the default for new projects. If the repo already uses unittest-style tests, extend them in place — never migrate runners unless explicitly asked.
+1. **Detect the runtime and runner.** pytest is the default for CPython.
+   If behavior also claims MicroPython firmware or hardware compatibility,
+   route that evidence plan to python-micropython-testing. If the repo already
+   uses unittest-style tests, extend them in place — never migrate solely for
+   this work.
 2. **Choose the layout.** Default: `tests/` mirroring the package tree (`tests/core/test_pricing.py` for `mypkg/core/pricing.py`). Colocated `tests/` inside the package only when the project is a data project or ships tests in the distribution.
 3. **Write one behavior per test** — Arrange/Act/Assert, name states the behavior (`test_discount_ignored_below_minimum`), never numbered or scenario-scripted names.
 4. **Parametrize instead of duplicating.** One test function per behavior, cases as data:

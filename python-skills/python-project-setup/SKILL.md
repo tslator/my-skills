@@ -1,16 +1,19 @@
 ---
 name: python-project-setup
-description: Use when establishing or restructuring a Python project's layout and local environment. Covers directory layout, pyproject.toml metadata, Python version pinning, and virtual environment setup. Not for a complete new-project bootstrap (see python-new-project), dependency declaration/upgrades/lock files (see python-dependency-management), packaging or publishing (see python-packaging-and-distribution), or CI setup (see python-ci-cd).
+description: Use when establishing or restructuring a CPython project's layout and local environment. Covers directory layout, pyproject.toml metadata, Python version pinning, and virtual environment setup. Not for a complete new-project bootstrap (see python-new-project), dependency declaration/upgrades/lock files (see python-dependency-management), packaging or publishing (see python-packaging-and-distribution), CI setup (see python-ci-cd), or MicroPython device firmware/deployment workflow (see python-micropython-device-workflow).
 ---
 
 # Python Project Setup
 
 ## Scope
 In: layout, `pyproject.toml` metadata, Python version pinning, virtual environment, baseline tooling config.
-Out (see other skills): lock files, dev-group contents, dependency upgrades → python-dependency-management; building/publishing artifacts → python-packaging-and-distribution; pipelines → python-ci-cd; runtime environments → python-deployment.
+Out (see other skills): lock files, dev-group contents, dependency upgrades → python-dependency-management; building/publishing artifacts → python-packaging-and-distribution; pipelines → python-ci-cd; runtime environments → python-deployment; MicroPython firmware/device deployment → python-micropython-device-workflow.
 
 ## Workflow
-1. **Clarify the project type**: library, application, CLI, or service. Ask only if it can't be inferred.
+1. **Clarify the project type**: library, application, CLI, service, or
+   MicroPython device. For a MicroPython device, retain host-tooling concerns
+   only as applicable and route firmware/deployment to
+   python-micropython-device-workflow. Ask only if the type cannot be inferred.
 2. **Choose the Python version**
    - Default to the newest stable release supported by the project's key dependencies and target runtime.
    - Prefer a version still receiving security fixes. Never target an end-of-life version.
