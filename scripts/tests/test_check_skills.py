@@ -293,6 +293,30 @@ class CheckSkillsSemanticTests(unittest.TestCase):
             errors,
         )
 
+    def test_description_with_yaml_mapping_separator_must_be_quoted(self) -> None:
+        description = (
+            "Use when testing fixtures: now. Covers semantic checks. "
+            "Not for base behavior (see probe-base)."
+        )
+        self.write_area(description=description)
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(any("quote description" in error for error in errors), errors)
+        for path in self.area.glob("*/SKILL.md"):
+            path.write_text(path.read_text().replace(
+                f"description: {description}", f'description: "{description}"'
+            ))
+        errors = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertEqual([], errors)
+
+    def test_invalid_portable_skill_name_is_rejected(self) -> None:
+        self.write_area()
+        (self.area / "probe-base").rename(self.area / "probe--base")
+        errors: list[str] = []
+        check_skills.check_area(self.area, errors, root=self.root)
+        self.assertTrue(any("skill name must be" in error for error in errors), errors)
+
     def test_unknown_taxonomy_status_is_rejected(self) -> None:
         self.write_area()
         taxonomy = self.area / "taxonomy.csv"

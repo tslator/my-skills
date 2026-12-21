@@ -15,6 +15,7 @@ from . import Target, register
 @register
 class OpenCodeTarget(Target):
     name = "opencode"
+    supports_opencode_features = True
     PROJECT_DIR = ".opencode"
     SKILLS_DIR = "skills"
     LOCKFILE_NAME = ".skills-installer.lock.json"

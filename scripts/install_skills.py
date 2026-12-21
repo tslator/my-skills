@@ -85,9 +85,9 @@ def add_location_args(parser: argparse.ArgumentParser, top: bool) -> None:
     parser.add_argument("--home", metavar="DIR", default=d,
                         help="fake home root for global installs")
     parser.add_argument("--project", metavar="DIR", default=d,
-                        help="consumer project root (default: cwd)")
+                        help="consumer project root (default: cwd; conflicts with --global)")
     parser.add_argument("--global", dest="use_global", action="store_true",
-                        default=d, help="install into the global skills root")
+                        default=d, help="use global skills root (conflicts with --project)")
     parser.add_argument("--target", metavar="NAME", default=d,
                         choices=target_names(),
                         help="install target (default: opencode)")
@@ -180,16 +180,16 @@ def classify(lock: dict, install_root: Path) -> dict[str, tuple[str, str]]:
             report[slug] = ("missing", "installed directory is gone")
             continue
         installed = hash_tree(dst)
-        drifted = sorted(f for f, h in entry["files"].items()
-                         if installed.get(f) != h)
+        drifted = sorted(f for f in installed.keys() | entry["files"].keys()
+                         if installed.get(f) != entry["files"].get(f))
         if drifted:
             report[slug] = ("drifted", ", ".join(drifted))
             continue
         if entry.get("source", "adopted") != "adopted":
             src = ROOT / entry["source"]
             source = hash_tree(src) if src.is_dir() else {}
-            stale = sorted(f for f, h in entry["files"].items()
-                           if source.get(f) != h)
+            stale = sorted(f for f in source.keys() | entry["files"].keys()
+                           if source.get(f) != entry["files"].get(f))
             if stale:
                 report[slug] = ("outdated", ", ".join(stale))
                 continue
@@ -339,8 +339,31 @@ def cmd_install(args, flat, catalog, target) -> int:
     lockfile_path = target.lockfile_path(install_root)
     lock = load_lockfile(lockfile_path)
 
-    existing = {d.name for d in install_root.iterdir() if d.is_dir()
-                and (d / "SKILL.md").is_file()} if install_root.is_dir() else set()
+    if target.conflicts_only_selected:
+        selected = [s for s in plan if flat[s][1]["Status"].strip().lower() != "planned"]
+        unsafe = [s for s in selected if (install_root / s).is_symlink()
+                  or ((install_root / s).exists() and not (install_root / s).is_dir())]
+        if unsafe:
+            print("FAIL: selected destinations are symlinks or non-directories: "
+                  + ", ".join(unsafe), file=sys.stderr)
+            return 1
+        nested_links = [s for s in selected if (install_root / s).is_dir()
+                        and any(p.is_symlink() for p in (install_root / s).rglob("*"))]
+        if nested_links and not args.force:
+            print("FAIL: selected skill directories contain symlinks: "
+                  + ", ".join(nested_links) + " (use --force to replace them)",
+                  file=sys.stderr)
+            return 1
+        existing = {s for s in selected if (install_root / s).exists()}
+        drifted = [s for s, (state, _) in classify(lock, install_root).items()
+                   if s in selected and state == "drifted"]
+        if drifted and not args.force:
+            print("FAIL: locally modified skills would be overwritten: "
+                  + ", ".join(drifted) + " (use --force)", file=sys.stderr)
+            return 1
+    else:
+        existing = {d.name for d in install_root.iterdir() if d.is_dir()
+                    and (d / "SKILL.md").is_file()} if install_root.is_dir() else set()
     conflicts = sorted(existing - set(lock))
     if conflicts and not args.force:
         print(f"FAIL: {len(conflicts)} conflict(s): target exists but is not "
@@ -370,6 +393,8 @@ def cmd_install(args, flat, catalog, target) -> int:
         print(f"{tag}{verb}: {src.relative_to(ROOT)}/ -> {dst}")
         target.permission_hook("install", slug, {"source": str(src), "dest": str(dst)})
         if not args.dry_run:
+            if target.conflicts_only_selected and args.force and dst.exists():
+                shutil.rmtree(dst)
             target.copy_skill(src, dst)
             lock[slug] = {"source": f"{subject}-skills/{slug}",
                           "files": hash_tree(dst), "installed_at": now_utc()}
@@ -418,6 +443,13 @@ def cmd_update(args, target) -> int:
     if not lock:
         print("no installer-managed skills")
         return 0
+    if target.conflicts_only_selected:
+        symlinks = sorted(s for s, entry in lock.items()
+                          if "files" in entry and (install_root / s).is_symlink())
+        if symlinks:
+            print("FAIL: managed skill destinations are symlinks: "
+                  + ", ".join(symlinks), file=sys.stderr)
+            return 1
     report = classify(lock, install_root)
     drifted = [s for s, (st, _) in report.items() if st == "drifted"]
     outdated = [s for s, (st, _) in report.items() if st == "outdated"]
@@ -1059,6 +1091,12 @@ def cmd_uninstall(args, target) -> int:
         print(f"FAIL: not installer-managed (left untouched): "
               f"{', '.join(unmanaged)}", file=sys.stderr)
         return 1
+    if target.conflicts_only_selected:
+        symlinks = [s for s in slugs if (install_root / s).is_symlink()]
+        if symlinks:
+            print("FAIL: managed skill destinations are symlinks: "
+                  + ", ".join(symlinks), file=sys.stderr)
+            return 1
     for slug in slugs:
         dst = install_root / slug
         target.permission_hook("uninstall", slug, {"dest": str(dst)})
@@ -1131,6 +1169,7 @@ def main() -> int:
                            help="output directory inside the repo (default: dist/catalog)")
     p_catalog.add_argument("--subject", metavar="NAME",
                            help="only this subject area")
+    add_location_args(p_catalog, top=False)
 
     p_enable = sub.add_parser("enable",
                               help="zero-copy: add this checkout to the skills config")
@@ -1151,12 +1190,23 @@ def main() -> int:
 
     args = parser.parse_args()
 
+    if args.use_global and args.project is not None:
+        parser.error("--global and --project are mutually exclusive")
+
     try:
         target = get_target(args.target or "opencode")
     except KeyError:
         print(f"unknown target '{args.target}'; available targets: "
               f"{', '.join(target_names())}", file=sys.stderr)
         return 2
+
+    if not target.supports_opencode_features:
+        if args.command in {"enable", "disable", "gate", "catalog"}:
+            parser.error(f"{args.command} is not supported for target {target.name}")
+        if args.command == "install" and args.agent:
+            parser.error(f"install --agent is not supported for target {target.name}")
+        if args.config is not None:
+            parser.error(f"--config is not supported for target {target.name}")
 
     if args.resolve_paths:
         global_root = target.resolve_location("global", args.home, args.project,

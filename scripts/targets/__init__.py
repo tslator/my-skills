@@ -17,6 +17,8 @@ class Target:
     """Base class: one install destination per consumer tool."""
 
     name = "abstract"
+    supports_opencode_features = False
+    conflicts_only_selected = False
 
     def resolve_location(self, scope: str, home: str | None, project: str | None,
                          cwd: str, env) -> Path:
@@ -70,4 +72,4 @@ def target_names() -> list[str]:
     return sorted(_REGISTRY)
 
 
-from . import opencode  # noqa: E402,F401  registers built-in targets
+from . import copilot, opencode  # noqa: E402,F401  registers built-in targets
