@@ -1,7 +1,10 @@
 import csv
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from scripts import check_skills, check_triggers, install_skills
 
@@ -69,6 +72,65 @@ class CheckTriggersRouteTests(unittest.TestCase):
         result = check_triggers.route_result("recommend a lentil recipe", triggers)
         self.assertEqual(result.outcome, "no_match")
         self.assertIsNone(result.skill)
+
+
+class TriggerSuiteTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def test_repository_cases_cover_outcomes_and_all_subject_areas(self) -> None:
+        with check_triggers.DEFAULT_CASES.open(newline="", encoding="utf-8") as handle:
+            cases = list(csv.DictReader(handle))
+
+        self.assertEqual(
+            {"route", "no_match", "tie"},
+            {case["expected_outcome"] for case in cases},
+        )
+        routed_slugs = {
+            case["expected_route"]
+            for case in cases
+            if case["expected_outcome"] == "route"
+        }
+        covered_areas = {
+            area
+            for area in check_triggers.AREAS
+            if any(
+                slug.startswith(f"{area.removesuffix('-skills')}-")
+                for slug in routed_slugs
+            )
+        }
+        self.assertEqual(set(check_triggers.AREAS), covered_areas)
+
+        with redirect_stdout(StringIO()):
+            failures = check_triggers.run(
+                check_triggers.DEFAULT_CASES,
+                check_triggers.load_triggers(),
+            )
+        self.assertEqual([], failures)
+
+    def test_expected_outcome_mismatch_fails_suite(self) -> None:
+        cases_path = self.root / "cases.csv"
+        with cases_path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.writer(handle)
+            writer.writerow(
+                ["category", "prompt", "expected_outcome", "expected_route"]
+            )
+            writer.writerow(["positive", "parse YAML config files", "no_match", ""])
+
+        triggers = {
+            "alpha-skill": check_triggers.tokens("Use when parsing YAML config files")
+        }
+        output = StringIO()
+        with patch.object(check_triggers, "load_triggers", return_value=triggers):
+            with redirect_stdout(output):
+                exit_code = check_triggers.main([str(cases_path)])
+
+        self.assertEqual(1, exit_code)
+        self.assertIn("expected no_match, got route:alpha-skill", output.getvalue())
 
 
 class DependencyClosureTests(unittest.TestCase):
