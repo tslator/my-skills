@@ -59,6 +59,8 @@ bd stats
 
 For each issue, create a sibling pane and start a worker using the herdr skill's pane and agent commands and layout rules (preserve cwd, do not steal focus). Record the pane and agent identities the herdr skill returns. Wait for `idle` before prompting.
 
+A fresh opencode worker inherits `default_agent`, which may be Plan (read-only), and its session is created only on the first message. Per worker, before dispatch: note the newest `created` timestamp from `opencode api get /api/session`, send a warm-up prompt ("Reply with exactly: OK") and wait for `idle`; the worker's session is then the newest one after that watermark. Switch with `opencode api post /api/session/<id>/agent -d '{"agent":"build"}'` and verify via `opencode api get /api/session/<id>`. Start → warm-up → switch → verify one worker at a time so session matching stays unambiguous.
+
 ### 3. Dispatch
 
 Send each worker a self-contained prompt built from `references/worker-prompt.md` (relative to this skill's directory). Include: issue ID, issue title/description (from `bd show <id>`), acceptance criteria, repo conventions, and the git policy in force. End with the required report format:

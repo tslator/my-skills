@@ -57,6 +57,15 @@ Non-zero exit means someone else claimed it — re-run `bd ready`, pick again. T
 ### 2. Dispatch & monitor worker
 Spawn the worker using the herdr skill's pane and agent commands (it owns the exact syntax; parse pane/agent IDs from its JSON responses).
 
+A fresh opencode worker inherits `default_agent`, which may be Plan (read-only), and its session is created only on the first message. Force Build before dispatch: note the newest `created` timestamp from `opencode api get /api/session`, send a warm-up prompt ("Reply with exactly: OK") and wait for `idle`; the worker's session is then the newest one after that watermark. Switch and verify:
+
+```bash
+opencode api post /api/session/<id>/agent -d '{"agent":"build"}'
+opencode api get /api/session/<id>    # must show "agent":"build"
+```
+
+If verification fails, do not dispatch; close the worker and report.
+
 Wait for `idle`, then send a self-contained prompt built from `references/worker-prompt.md`: issue ID, title, description, acceptance criteria, the Gate-1-approved approach, blast radius, and the git policy (do not commit or push). Then submit it with the herdr skill's prompt-and-wait command.
 
 - Watch for approval dialogs and read transcripts with the herdr skill's wait and read commands. **Never answer a worker dialog yourself** — escalate to the user with the worker-dialog template.

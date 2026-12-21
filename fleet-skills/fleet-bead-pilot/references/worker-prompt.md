@@ -24,6 +24,8 @@ Context:
   working tree; the pilot handles the approved close or commit transition.
 - Do not claim, close, or modify any beads issue. Your issue is already claimed
   and assigned to you.
+- You must run as the Build agent. If you cannot edit files (your session is in
+  Plan mode), stop and report BLOCKED <id> immediately — do not attempt the work.
 
 Definition of done:
 1. The issue's acceptance criteria are met via the approved approach.
