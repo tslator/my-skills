@@ -164,6 +164,40 @@ target rejects `--agent`, `enable`, `disable`, `gate`, `catalog`, and `--config`
 these features do not have a Copilot implementation. Pass `--target opencode`
 or `--target copilot` to select the consumer.
 
+## Live skill-loading smoke tests
+
+`scripts/smoke_skill_loading.py` checks synthetic skills in an isolated
+temporary project and home with OpenCode v2. It sends no repository skill
+content to the provider. The runtime-neutral expectations are:
+
+| Case | Expected trace |
+|---|---|
+| Explicit invocation | The requested skill tool call completes with its body. |
+| Automatic activation | An unnamed inventory request loads the inventory skill. |
+| Overlap | The inventory skill loads; the excluded delivery skill does not. |
+| Missing dependency | The dependent skill loads and an attempt to load its absent prerequisite fails. |
+| Supporting resource | The loaded skill's referenced guide is read with its expected content. |
+
+This dependency probe observes an agent following a skill instruction; it
+does not assert that OpenCode resolves taxonomy `Depends-on` automatically.
+Selection is model-dependent, and these synthetic cases do not establish
+real-world routing accuracy.
+
+```bash
+python3 scripts/smoke_skill_loading.py
+python3 scripts/smoke_skill_loading.py --model opencode/big-pickle --trace-dir /tmp/skill-traces
+python3 scripts/smoke_skill_loading.py --model provider/model --provider-env PROVIDER_API_KEY --case resource
+```
+
+The first command checks discovery and marks model-driven cases blocked.
+Supplying `--model` opts in to sending synthetic prompts to that provider;
+credentials are not inherited unless named with `--provider-env`. Raw session
+messages are saved only with `--trace-dir` and may include runtime metadata.
+Each selected case reports PASS, FAIL, or BLOCKED; unselected cases report
+NOT RUN. Exit status is 0 only if all selected checks pass, 1 for a failure,
+and 2 when checks are blocked without a failure. A missing provider, unavailable
+runtime, or omitted model is not a passing test.
+
 ## Layout
 
 ```
