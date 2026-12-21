@@ -1,6 +1,6 @@
 ---
 name: arch-validate-notation-semantics
-description: Use when reviewing whether notation is correct: arrow direction, multiplicity, containment, state transitions, and legends. Covers separating automated checks from manual review and reviewing UMLet sketch fidelity without assuming the tool enforces UML correctness. Not for syntax and render gating (see arch-validate-syntax-rendering), cross-view reconciliation (see arch-validate-cross-view).
+description: "Use when reviewing whether notation is correct: arrow direction, multiplicity, containment, state transitions, and legends. Covers separating automated checks from manual review and reviewing UMLet sketch fidelity without assuming the tool enforces UML correctness. Not for syntax and render gating (see arch-validate-syntax-rendering), cross-view reconciliation (see arch-validate-cross-view)."
 ---
 
 # Validate Notation and Relationship Semantics

@@ -18,30 +18,50 @@ writing anything.
 ### Project install (default)
 
 Copies skill directories into the consumer project's skills root
-(`.opencode/skills/` for the default `opencode` target). The project is the
-current working directory, or pass `--project DIR` to install from anywhere;
-skill sources always come from this repo checkout:
+(`.opencode/skills/` for the default `opencode` target, or `.github/skills/`
+for `copilot`). The project is the current working directory, or pass
+`--project DIR` to install from anywhere; skill sources always come from this
+repo checkout. `--project DIR` and `--global` are mutually exclusive.
 
 ```bash
 python3 scripts/install_skills.py install python-error-handling --with-deps
 python3 scripts/install_skills.py install --subject python
 python3 scripts/install_skills.py install --group "Project foundation"
 python3 scripts/install_skills.py install --all --project /path/to/your/project
+python3 scripts/install_skills.py install python-error-handling --target copilot --project /path/to/your/project
 ```
 
 ### Global install
 
 Add `--global` to install into your user-level skills root
-(`~/.config/opencode/skills/`, respecting `XDG_CONFIG_HOME`) instead of the
-current project:
+(`~/.config/opencode/skills/`, respecting `XDG_CONFIG_HOME`, for OpenCode;
+`~/.copilot/skills/` for Copilot) instead of the current project:
 
 ```bash
 python3 scripts/install_skills.py install python-debugging --global
+python3 scripts/install_skills.py install python-debugging --target copilot --global
 ```
+
+For either target, `--home DIR` overrides the home directory used for global
+installation. For Copilot, the target is GitHub Copilot's documented skill
+locations; other VS Code harnesses may use different locations. In a Dev
+Container or remote session, install into the workspace or home on the
+execution host. To verify, select the intended session in VS Code, open
+**Chat: Open Customizations** → **Skills**, and invoke a skill in a fresh chat.
+Discovery does not guarantee automatic selection.
+
+Copilot copies coexist with unrelated skills: only selected destinations are
+checked for conflicts. `--force` permits overwriting a selected foreign or
+locally modified skill by replacing its entire directory, including extra
+files; unrelated skills are not adopted. Project and global copies have
+separate lockfiles. Draft skills are installed with a warning;
+the OpenCode gate policies do not apply to Copilot. The fleet skills are
+manual-invocation only in Copilot (`/fleet-bead-pilot` or
+`/fleet-orchestrator`) and require their documented OpenCode/Herdr environment.
 
 ### Zero-copy install (`enable` / `disable`)
 
-Instead of copying, `enable` merges this checkout's absolute
+For OpenCode only, instead of copying, `enable` merges this checkout's absolute
 `<subject>-skills/` paths into the consumer project's `skills` config array
 in `opencode.jsonc` or `opencode.json` (created if the project has none), so
 skills are read straight from the checkout and always current. `disable`
@@ -74,7 +94,7 @@ drafts.
 
 ### HTTP catalog install (`catalog`)
 
-For hosting-based installs, `catalog` generates an OpenCode V2 HTTP catalog
+For OpenCode hosting-based installs, `catalog` generates an OpenCode V2 HTTP catalog
 (`index.json` plus one file tree per skill) into an output directory
 (`--out DIR`, default `dist/catalog/`). The directory must be inside this
 repo and is regenerated from scratch on each run. Version numbers are content
@@ -138,10 +158,11 @@ installer only ever touches its own files:
 - `update` — re-copies outdated skills; refuses to overwrite local edits unless `--force`.
 - `uninstall <slug>... | --all` — removes installer-managed skills only.
 
-`install --agent` additionally generates one `<subject>-mentor.md` agent file
-per installed subject area. All commands accept `--target` (currently only
-`opencode`) and `--project DIR` / `--home DIR` to point at a different
-consumer root.
+For OpenCode only, `install --agent` additionally generates one
+`<subject>-mentor.md` agent file per installed subject area. The `copilot`
+target rejects `--agent`, `enable`, `disable`, `gate`, `catalog`, and `--config`;
+these features do not have a Copilot implementation. Pass `--target opencode`
+or `--target copilot` to select the consumer.
 
 ## Layout
 

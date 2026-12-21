@@ -1,6 +1,6 @@
 ---
 name: python-file-and-object-storage
-description: Use when managing local files and objects stored in external services. Covers pathlib, atomic writes, temp files, S3/blob SDK patterns, prefix listing, presigned URLs. Rule: reading bytes is storage; parsing them is serialization. Not for format parsing (see python-data-serialization), in-code handle lifecycle (see python-resource-management).
+description: "Use when managing local files and objects stored in external services. Covers pathlib, atomic writes, temp files, S3/blob SDK patterns, prefix listing, presigned URLs. Rule: reading bytes is storage; parsing them is serialization. Not for format parsing (see python-data-serialization), in-code handle lifecycle (see python-resource-management)."
 ---
 
 # Python File and Object Storage

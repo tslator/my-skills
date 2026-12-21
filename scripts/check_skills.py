@@ -214,8 +214,17 @@ def check_area(area: Path, errors: list[str], root: Path = ROOT) -> None:
             )
         if not slug.startswith(prefix):
             errors.append(f"{path.relative_to(root)}: slug lacks '{prefix}' prefix")
+        if len(slug) > 64 or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
+            errors.append(f"{path.relative_to(root)}: skill name must be at most "
+                          "64 lowercase letters, digits, or single-separated hyphens")
 
         desc = fm.get("description", "")
+        description_line = next((line for line in text.split("\n---\n", 1)[0].splitlines()
+                                 if line.startswith("description:")), "")
+        raw_desc = description_line.partition(":")[2].strip()
+        if raw_desc and raw_desc[0] not in "\"'" and re.search(r":\s|\s#", raw_desc):
+            errors.append(f"{path.relative_to(root)}: quote description containing "
+                          "a YAML mapping separator or comment")
         after_frontmatter = text.split("\n---\n", 1)[1].lstrip("\n")
         is_orchestrator = after_frontmatter.splitlines()[:1] == [ORCHESTRATOR_MARKER]
         relative_path = path.relative_to(root)

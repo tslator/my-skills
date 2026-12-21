@@ -13,6 +13,7 @@ Conventions this template enforces:
 - **Description formula** (drives skill selection — keep it exact):
   `Use when <trigger>. Covers <X, Y>. Not for <Z> (see <skill-slug>).`
   Every "Not for" clause must name the skill that owns the excluded concern.
+  Quote descriptions containing `: ` or ` #` so they remain valid YAML.
 - **Cross-references**: always by slug, never by prose description.
 - **Length**: aim for 60–120 lines. If a section needs more, the skill is
   probably two skills — split it and link both ways.

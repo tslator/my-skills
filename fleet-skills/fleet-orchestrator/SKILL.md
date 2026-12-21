@@ -1,6 +1,7 @@
 ---
 name: fleet-orchestrator
 description: "Use when the user explicitly asks to orchestrate a fleet of coding agents, delegate work to worker agents, or run a beads-driven agent fleet. Drives Herdr panes and Beads issues: decompose work into bd issues, spawn and dispatch workers, monitor progress, integrate and close results. Requires HERDR_ENV=1 and a beads (bd) project. Do not trigger merely because a task could benefit from parallel work."
+disable-model-invocation: true
 metadata:
   opencode/autoinvoke: false
 ---

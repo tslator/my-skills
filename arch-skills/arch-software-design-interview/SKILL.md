@@ -1,6 +1,6 @@
 ---
 name: arch-software-design-interview
-description: Use when a new application or feature needs its design captured before or during implementation. Covers a seven-section Software Design Document run as an interview: problem and domain, user experience, technical needs, testing and security gates, work plan, ripple effects, broader context. Not for producing diagrams (see arch-diagram-workflow), converting a PRD into an engineering brief (see meta-skill-eng-brief), choosing design patterns (see python-design-patterns).
+description: "Use when a new application or feature needs its design captured before or during implementation. Covers a seven-section Software Design Document run as an interview: problem and domain, user experience, technical needs, testing and security gates, work plan, ripple effects, broader context. Not for producing diagrams (see arch-diagram-workflow), converting a PRD into an engineering brief (see meta-skill-eng-brief), choosing design patterns (see python-design-patterns)."
 ---
 
 # Software Design Document Interview

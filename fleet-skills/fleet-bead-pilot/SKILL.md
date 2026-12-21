@@ -1,6 +1,7 @@
 ---
 name: fleet-bead-pilot
 description: "Use when the user explicitly asks to process beads one at a time with approval gates (claim, gate, delegate implementation to a single worker, verify, close, and optionally commit). Covers the serial gated bead loop where the pilot pane holds progress and one Herdr worker per bead holds implementation detail. Not for multi-worker fleets or parallel delegation (see fleet-orchestrator)."
+disable-model-invocation: true
 metadata:
   opencode/autoinvoke: false
 ---

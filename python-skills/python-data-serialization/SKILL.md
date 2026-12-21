@@ -1,6 +1,6 @@
 ---
 name: python-data-serialization
-description: Use when reading, writing, and validating data formats such as JSON, CSV, and XML. Covers codecs and format quirks, schema modeling with pydantic/attrs/dataclasses, format versioning. Rule: parsing bytes is serialization; obtaining bytes is storage. Not for file/object lifecycle (see python-file-and-object-storage), HTTP contracts (see python-api-development), settings files (see python-configuration-management).
+description: "Use when reading, writing, and validating data formats such as JSON, CSV, and XML. Covers codecs and format quirks, schema modeling with pydantic/attrs/dataclasses, format versioning. Rule: parsing bytes is serialization; obtaining bytes is storage. Not for file/object lifecycle (see python-file-and-object-storage), HTTP contracts (see python-api-development), settings files (see python-configuration-management)."
 ---
 
 # Python Data Serialization
