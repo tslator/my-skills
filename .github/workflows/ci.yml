@@ -27,5 +27,10 @@ jobs:
       - name: Validate skills
         run: python scripts/check_skills.py
 
+      - name: Validate skill triggers
+        run: python scripts/check_triggers.py
+        env:
+          PYTHONPATH: .
+
       - name: Validate commands
         run: python scripts/check_commands.py
