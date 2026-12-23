@@ -1,6 +1,6 @@
 ---
 name: c-documentation
-description: Use when documenting C code and interfaces. Covers Doxygen configuration and comment conventions, header-first documentation, man pages for tools, kernel-doc style for kernel code, build and porting guides, examples and error-code reference, keeping docs in review. Not for machine-readable API contracts in other stacks (out of scope for v1), log message design (see c-logging-and-diagnostics), ABI policy (see c-release-and-versioning).
+description: Use when documenting C code and interfaces. Covers Doxygen configuration, header-first documentation, man pages for tools, kernel-doc style for kernel code, build and porting guides, examples and error-code reference, keeping docs in review. Not for C comment authoring (see c-comment-authoring), comment cleanup reviews (see c-comment-cleanup), machine-readable API contracts in other stacks (out of scope for v1), log message design (see c-logging-and-diagnostics), ABI policy (see c-release-and-versioning).
 ---
 
 # Documentation
@@ -9,12 +9,13 @@ Framing rule: **documentation that is not in the diff does not exist** — the
 deliverable is docs a reviewer sees next to the code and a build that fails.
 
 ## Scope
-In: header-first contracts, Doxygen config and tags, the CI doc gate, man
-pages, kernel-doc, README and porting guides, generated error-code reference.
+In: Doxygen config and tags, the CI doc gate, man pages, kernel-doc, README
+and porting guides, generated error-code reference.
 Out (see other skills): interface design decisions → c-api-design, log wording
 and levels → c-logging-and-diagnostics, ABI/soname and release-notes policy →
-c-release-and-versioning, the C ABI seam → c-language-interop (machine-readable
-contracts for other stacks are out of scope for v1).
+c-release-and-versioning, C comment authoring → c-comment-authoring, comment
+cleanup reviews → c-comment-cleanup, the C ABI seam → c-language-interop
+(machine-readable contracts for other stacks are out of scope for v1).
 
 ## Workflow
 1. **Document in the header first**: the declaration's comment carries the
