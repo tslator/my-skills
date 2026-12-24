@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BARR-C:2018 rule lookup",
+  "type": "object",
+  "required": ["edition", "source", "rules"],
+  "properties": {
+    "edition": {"const": "BARR-C:2018"},
+    "source": {"type": "object"},
+    "distribution": {"type": "string"},
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "section", "page", "enforcement", "summary", "report_level", "checks", "remediation"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[1-8](\\.[0-9]+)+([a-i](\\.[a-z]+)?)?$"},
+          "section": {"type": "string", "minLength": 1},
+          "page": {"type": "integer", "minimum": 1},
+          "enforcement": {"enum": ["mandatory", "preferred", "project-customizable"]},
+          "summary": {"type": "string", "minLength": 1},
+          "report_level": {"enum": ["violation", "warning", "concern", "deviation", "not-assessable"]},
+          "checks": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "remediation": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

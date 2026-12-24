@@ -222,7 +222,7 @@ Current subject areas:
 - `fleet-skills/` — driving fleets of worker agents with Herdr and Beads
   (2 skills; see `fleet-skills/taxonomy.csv`; plan in
   `docs/fleet-skills-plan.md`)
-- `c-skills/` — C development across hosted, Linux, and embedded work (93
+- `c-skills/` — C development across hosted, Linux, and embedded work (94
   skills; see `c-skills/taxonomy.csv`; plan in
   `docs/c-skills-plan.md`)
 - `arch-skills/` — software architecture diagramming and design process:

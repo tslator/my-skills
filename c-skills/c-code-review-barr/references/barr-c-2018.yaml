@@ -1,0 +1,1224 @@
+edition: "BARR-C:2018"
+source:
+  title: "Embedded C Coding Standard"
+  author: "Michael Barr"
+  edition: "BARR-C:2018"
+  document: "barr_c_coding_standard_2018.pdf"
+distribution: "Concise paraphrases for internal review; do not add the PDF or near-verbatim rule text to public skill installs."
+rules:
+  - id: "1.1.a"
+    section: "Which C"
+    page: 8
+    enforcement: mandatory
+    summary: "Write programs for the C99 ISO C language version."
+    report_level: violation
+    checks: ["compiler language mode", "language features", "available C standard"]
+    remediation: "Configure the project to compile as C99 and remove incompatible constructs."
+  - id: "1.1.b"
+    section: "Which C"
+    page: 8
+    enforcement: mandatory
+    summary: "When compiling C++ source, enable options that restrict it to the selected C language version."
+    report_level: violation
+    checks: ["C++ compiler usage", "compiler standard flags"]
+    remediation: "Restrict mixed source builds to C99 where C source semantics are required."
+  - id: "1.1.c"
+    section: "Which C"
+    page: 8
+    enforcement: mandatory
+    summary: "Keep proprietary keywords, pragmas, and inline assembly limited and isolate them in hardware-facing modules."
+    report_level: violation
+    checks: ["non-standard keywords", "pragma directives", "inline assembly", "module ownership"]
+    remediation: "Move target-specific constructs behind a small hardware interface module."
+  - id: "1.1.d"
+    section: "Which C"
+    page: 8
+    enforcement: mandatory
+    summary: "Do not use defines to rename or replace C language keywords."
+    report_level: violation
+    checks: ["define directives", "keyword-like macro names"]
+    remediation: "Remove keyword aliases and use ordinary C syntax."
+  - id: "1.2.a"
+    section: "Line Widths"
+    page: 9
+    enforcement: project-customizable
+    summary: "Limit source line width to the project quantity, normally 80 characters."
+    report_level: violation
+    checks: ["physical line length", "project line-width setting"]
+    remediation: "Wrap the line or confirm an approved project quantity."
+  - id: "1.3.a"
+    section: "Braces"
+    page: 10
+    enforcement: mandatory
+    summary: "Brace every block, including a one-line or empty controlled statement, for if, else, switch, while, do, and for."
+    report_level: violation
+    checks: ["controlled statements", "empty statements", "braced bodies"]
+    remediation: "Add braces around every controlled body."
+  - id: "1.3.b"
+    section: "Braces"
+    page: 10
+    enforcement: mandatory
+    summary: "Place opening braces on their own following line and align closing braces with the statement that opened the block."
+    report_level: violation
+    checks: ["brace line placement", "brace alignment"]
+    remediation: "Reformat the brace structure consistently."
+  - id: "1.4.a"
+    section: "Parentheses"
+    page: 11
+    enforcement: mandatory
+    summary: "Make expression evaluation order explicit with parentheses or readable line breaks."
+    report_level: violation
+    checks: ["mixed operator expressions", "precedence dependence"]
+    remediation: "Parenthesize subexpressions or split the operation."
+  - id: "1.4.b"
+    section: "Parentheses"
+    page: 11
+    enforcement: mandatory
+    summary: "Parenthesize each logical AND or OR operand unless it is a single identifier or constant."
+    report_level: violation
+    checks: ["&& operands", "|| operands", "compound operands"]
+    remediation: "Surround each compound operand with parentheses."
+  - id: "1.5.a"
+    section: "Common Abbreviations"
+    page: 12
+    enforcement: preferred
+    summary: "Avoid abbreviations or acronyms unless their meanings are widely understood."
+    report_level: warning
+    checks: ["identifier words", "domain terminology"]
+    remediation: "Use a descriptive name or document a widely accepted abbreviation."
+  - id: "1.5.b"
+    section: "Common Abbreviations"
+    page: 12
+    enforcement: mandatory
+    summary: "Maintain a version-controlled project table of project-specific abbreviations."
+    report_level: concern
+    checks: ["abbreviation inventory", "documentation source"]
+    remediation: "Add or update the project abbreviation register."
+  - id: "1.6.a"
+    section: "Casts"
+    page: 13
+    enforcement: mandatory
+    summary: "Comment each cast with evidence that possible source values cannot cause incorrect behavior."
+    report_level: violation
+    checks: ["cast expressions", "source ranges", "cast comments"]
+    remediation: "Document range checks or replace the cast with a checked conversion."
+  - id: "1.7.a"
+    section: "Keywords to Avoid"
+    page: 14
+    enforcement: mandatory
+    summary: "Do not use the auto keyword."
+    report_level: violation
+    checks: ["auto storage class"]
+    remediation: "Remove auto."
+  - id: "1.7.b"
+    section: "Keywords to Avoid"
+    page: 14
+    enforcement: mandatory
+    summary: "Do not use the register keyword."
+    report_level: violation
+    checks: ["register storage class"]
+    remediation: "Remove register and let the compiler allocate storage."
+  - id: "1.7.c"
+    section: "Keywords to Avoid"
+    page: 14
+    enforcement: preferred
+    summary: "Avoid goto; if used, jump only to a later label in the same or enclosing block."
+    report_level: warning
+    checks: ["goto statements", "target labels", "jump direction"]
+    remediation: "Replace the jump with structured control flow or document a justified local deviation."
+  - id: "1.7.d"
+    section: "Keywords to Avoid"
+    page: 14
+    enforcement: preferred
+    summary: "Avoid continue where a clearer loop structure is possible."
+    report_level: warning
+    checks: ["continue statements", "loop readability"]
+    remediation: "Refactor the loop or document why continue is clearer."
+  - id: "1.8.a"
+    section: "Keywords to Frequent"
+    page: 15
+    enforcement: mandatory
+    summary: "Declare module-private functions and variables static."
+    report_level: violation
+    checks: ["file-scope functions", "file-scope variables", "external linkage"]
+    remediation: "Add static to objects that do not need external linkage."
+  - id: "1.8.b"
+    section: "Keywords to Frequent"
+    page: 15
+    enforcement: mandatory
+    summary: "Use const for values that must remain unchanged, including suitable parameters and register fields."
+    report_level: violation
+    checks: ["mutable read-only data", "call-by-reference parameters", "register overlays"]
+    remediation: "Add const to the variable, parameter, or member contract."
+  - id: "1.8.c"
+    section: "Keywords to Frequent"
+    page: 15
+    enforcement: mandatory
+    summary: "Use volatile for interrupt, thread-shared, memory-mapped, and delay-loop objects where required."
+    report_level: violation
+    checks: ["ISR-shared globals", "thread-shared globals", "memory-mapped pointers", "delay counters"]
+    remediation: "Add volatile or replace the synchronization pattern; volatile alone does not synchronize threads."
+  - id: "2.1.a"
+    section: "Acceptable Comments"
+    page: 17
+    enforcement: preferred
+    summary: "Use C or C++ comment syntax consistently where permitted."
+    report_level: warning
+    checks: ["comment delimiters", "project comment convention"]
+    remediation: "Standardize comment syntax if the project requires it."
+  - id: "2.1.b"
+    section: "Acceptable Comments"
+    page: 17
+    enforcement: mandatory
+    summary: "Do not place nested comment tokens or backslashes in comments."
+    report_level: violation
+    checks: ["comment contents", "nested delimiters", "backslashes"]
+    remediation: "Rewrite the comment without prohibited tokens."
+  - id: "2.1.c"
+    section: "Acceptable Comments"
+    page: 17
+    enforcement: mandatory
+    summary: "Never comment out live code; use conditional compilation or NDEBUG for temporarily disabled or debug code."
+    report_level: violation
+    checks: ["commented-out statements", "debug blocks", "#if 0", "#ifndef NDEBUG"]
+    remediation: "Remove dead code or guard it explicitly."
+  - id: "2.2.a"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Write comments as clear sentences with correct spelling, grammar, and punctuation."
+    report_level: violation
+    checks: ["comment text", "sentence completeness"]
+    remediation: "Rewrite unclear comments clearly."
+  - id: "2.2.b"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Place meaningful block comments before each algorithm step and follow the block with a blank line."
+    report_level: violation
+    checks: ["algorithm comments", "blank lines", "comment indentation"]
+    remediation: "Add or reposition block comments and a blank line."
+  - id: "2.2.c"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Avoid redundant comments that merely restate obvious C syntax."
+    report_level: violation
+    checks: ["end-of-line comments", "comment/code repetition"]
+    remediation: "Remove redundant comments or explain meaning and intent."
+  - id: "2.2.d"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Keep comment amount and length proportional to code complexity."
+    report_level: violation
+    checks: ["comment density", "complexity"]
+    remediation: "Concentrate comments on meaningful decisions and assumptions."
+  - id: "2.2.e"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Reference external algorithms or specifications sufficiently to locate the source."
+    report_level: violation
+    checks: ["external algorithm references", "datasheets", "specifications"]
+    remediation: "Add a precise source reference."
+  - id: "2.2.f"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Keep required diagrams under version control and reference them by file name or title."
+    report_level: violation
+    checks: ["diagram references", "versioned diagrams"]
+    remediation: "Add the diagram artifact and source reference."
+  - id: "2.2.g"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Spell out assumptions in comments."
+    report_level: violation
+    checks: ["implicit assumptions", "range assumptions", "timing assumptions"]
+    remediation: "Document the assumption beside the relevant code."
+  - id: "2.2.h"
+    section: "Comment Locations"
+    page: 18
+    enforcement: mandatory
+    summary: "Document each module and function for automatic documentation generation."
+    report_level: violation
+    checks: ["module comments", "function comments", "Doxygen-style contracts"]
+    remediation: "Add a complete module or function documentation block."
+  - id: "2.2.i"
+    section: "Comment Locations"
+    page: 19
+    enforcement: mandatory
+    summary: "Use WARNING, NOTE, and TODO markers to distinguish risks, rationale, and unfinished work."
+    report_level: violation
+    checks: ["WARNING markers", "NOTE markers", "TODO markers"]
+    remediation: "Use the appropriate marker and remove stale TODOs or warnings."
+  - id: "3.1.a"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Follow if, while, for, switch, and return with a space when additional text follows."
+    report_level: violation
+    checks: ["keyword spacing"]
+    remediation: "Insert the required space."
+  - id: "3.1.b"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Surround assignment operators with one space."
+    report_level: violation
+    checks: ["assignment operator whitespace"]
+    remediation: "Apply the assignment spacing rule."
+  - id: "3.1.c"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Surround binary operators with one space."
+    report_level: violation
+    checks: ["binary operator whitespace"]
+    remediation: "Apply the binary operator spacing rule."
+  - id: "3.1.d"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Do not place a space between unary operators and their operand."
+    report_level: violation
+    checks: ["unary operator whitespace"]
+    remediation: "Remove the operand-side space."
+  - id: "3.1.e"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Within declarations surround pointer operators with whitespace; outside declarations place no space on the operand side."
+    report_level: violation
+    checks: ["pointer declaration spacing", "pointer use spacing"]
+    remediation: "Apply declaration versus operand spacing consistently."
+  - id: "3.1.f"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Surround ternary ? and : characters with one space."
+    report_level: violation
+    checks: ["ternary whitespace"]
+    remediation: "Add the required whitespace."
+  - id: "3.1.g"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Do not surround member or structure pointer operators."
+    report_level: violation
+    checks: ["dot spacing", "arrow spacing"]
+    remediation: "Remove whitespace around . and ->."
+  - id: "3.1.h"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Do not surround array bracket operators."
+    report_level: violation
+    checks: ["subscript whitespace"]
+    remediation: "Remove whitespace around array brackets."
+  - id: "3.1.i"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Do not place whitespace next to parentheses containing an expression."
+    report_level: violation
+    checks: ["expression parenthesis whitespace"]
+    remediation: "Remove adjacent whitespace."
+  - id: "3.1.j"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Do not surround function-call parentheses; declarations separate the function name and left parenthesis by one space."
+    report_level: violation
+    checks: ["call spacing", "declaration spacing"]
+    remediation: "Apply call versus declaration spacing."
+  - id: "3.1.k"
+    section: "Spaces"
+    page: 21
+    enforcement: mandatory
+    summary: "Follow parameter-separator commas with one space except at a line end."
+    report_level: violation
+    checks: ["function parameter comma spacing"]
+    remediation: "Insert the required space."
+  - id: "3.1.l"
+    section: "Spaces"
+    page: 22
+    enforcement: mandatory
+    summary: "Follow for-statement semicolons with one space."
+    report_level: violation
+    checks: ["for loop semicolon spacing"]
+    remediation: "Insert the required space."
+  - id: "3.1.m"
+    section: "Spaces"
+    page: 22
+    enforcement: mandatory
+    summary: "Do not place whitespace before a statement-terminating semicolon."
+    report_level: violation
+    checks: ["semicolon whitespace"]
+    remediation: "Remove whitespace before semicolons."
+  - id: "3.2.a"
+    section: "Alignment"
+    page: 23
+    enforcement: mandatory
+    summary: "Align the first character of variable names in declaration series."
+    report_level: violation
+    checks: ["declaration alignment"]
+    remediation: "Align the declaration names."
+  - id: "3.2.b"
+    section: "Alignment"
+    page: 23
+    enforcement: mandatory
+    summary: "Align the first character of struct and union member names."
+    report_level: violation
+    checks: ["structure member alignment", "union member alignment"]
+    remediation: "Align the member names."
+  - id: "3.2.c"
+    section: "Alignment"
+    page: 23
+    enforcement: mandatory
+    summary: "Align assignment operators within adjacent assignment blocks."
+    report_level: violation
+    checks: ["assignment alignment"]
+    remediation: "Align the assignment operators."
+  - id: "3.2.d"
+    section: "Alignment"
+    page: 23
+    enforcement: mandatory
+    summary: "Place preprocessor # at line start, while allowing directives to be indented within conditional blocks."
+    report_level: violation
+    checks: ["preprocessor # position", "conditional indentation"]
+    remediation: "Reformat preprocessor directives."
+  - id: "3.3.a"
+    section: "Blank Lines"
+    page: 24
+    enforcement: mandatory
+    summary: "Put no more than one statement on a line."
+    report_level: violation
+    checks: ["multiple statements", "semicolon count per line"]
+    remediation: "Split statements onto separate lines."
+  - id: "3.3.b"
+    section: "Blank Lines"
+    page: 24
+    enforcement: mandatory
+    summary: "Separate natural code blocks and consecutive declarations with blank lines."
+    report_level: violation
+    checks: ["blank lines around loops", "blank lines around conditionals", "declaration blocks"]
+    remediation: "Add visual separation around natural blocks."
+  - id: "3.3.c"
+    section: "Blank Lines"
+    page: 24
+    enforcement: mandatory
+    summary: "Terminate every source file with an end-of-file marker followed by a blank line."
+    report_level: violation
+    checks: ["end-of-file marker", "trailing blank line"]
+    remediation: "Add the project-standard file terminator."
+  - id: "3.4.a"
+    section: "Indentation"
+    page: 25
+    enforcement: project-customizable
+    summary: "Indent levels at multiples of the project quantity, normally four characters."
+    report_level: violation
+    checks: ["indent width", "nested blocks"]
+    remediation: "Apply the project indentation quantity."
+  - id: "3.4.b"
+    section: "Indentation"
+    page: 25
+    enforcement: mandatory
+    summary: "Align case labels and indent each case block once from those labels."
+    report_level: violation
+    checks: ["switch case alignment", "case contents"]
+    remediation: "Reindent the switch and case bodies."
+  - id: "3.4.c"
+    section: "Indentation"
+    page: 25
+    enforcement: mandatory
+    summary: "Indent continuation lines readably when a line exceeds the width limit."
+    report_level: violation
+    checks: ["long line continuation", "continuation alignment"]
+    remediation: "Break the line and align the continuation clearly."
+  - id: "3.5.a"
+    section: "Tabs"
+    page: 27
+    enforcement: mandatory
+    summary: "Never use tab characters in source files."
+    report_level: violation
+    checks: ["tab bytes", "string tab escapes"]
+    remediation: "Replace source indentation tabs with spaces."
+  - id: "3.6.a"
+    section: "Non-Printing Characters"
+    page: 28
+    enforcement: mandatory
+    summary: "Use LF line endings, and avoid CRLF where possible."
+    report_level: violation
+    checks: ["line ending bytes", "CR characters"]
+    remediation: "Normalize source files to LF."
+  - id: "3.6.b"
+    section: "Non-Printing Characters"
+    page: 28
+    enforcement: mandatory
+    summary: "Do not permit source characters other than LF and, where needed, form feed."
+    report_level: violation
+    checks: ["CR bytes", "other control characters"]
+    remediation: "Remove prohibited non-printing characters."
+  - id: "4.1.a"
+    section: "Module Names"
+    page: 29
+    enforcement: mandatory
+    summary: "Use only lowercase letters, digits, and underscores in module file names."
+    report_level: violation
+    checks: ["header name", "source name", "uppercase or spaces"]
+    remediation: "Rename the module files."
+  - id: "4.1.b"
+    section: "Module Names"
+    page: 29
+    enforcement: mandatory
+    summary: "Make module names unique in their first eight characters and use matching .h and .c suffixes."
+    report_level: violation
+    checks: ["first eight characters", "header suffix", "source suffix"]
+    remediation: "Rename colliding modules and preserve the same root name."
+  - id: "4.1.c"
+    section: "Module Names"
+    page: 29
+    enforcement: mandatory
+    summary: "Do not name a module after a C or C++ standard library header."
+    report_level: violation
+    checks: ["module header name", "standard library names"]
+    remediation: "Rename the module."
+  - id: "4.1.d"
+    section: "Module Names"
+    page: 29
+    enforcement: mandatory
+    summary: "Include main in the source file name of every module that contains main."
+    report_level: violation
+    checks: ["main definition", "source file name"]
+    remediation: "Rename the source file to include main."
+  - id: "4.2.a"
+    section: "Header Files"
+    page: 30
+    enforcement: mandatory
+    summary: "Pair every source file with exactly one same-root header file."
+    report_level: violation
+    checks: ["source/header roots", "missing or extra headers"]
+    remediation: "Add or merge the module header."
+  - id: "4.2.b"
+    section: "Header Files"
+    page: 30
+    enforcement: mandatory
+    summary: "Guard each header against repeated inclusion."
+    report_level: violation
+    checks: ["include guard", "pragma once", "guard closure"]
+    remediation: "Add a portable include guard."
+  - id: "4.2.c"
+    section: "Header Files"
+    page: 30
+    enforcement: mandatory
+    summary: "Expose only types, constants, and procedures required by other modules."
+    report_level: violation
+    checks: ["public declarations", "unneeded exports"]
+    remediation: "Move private interfaces out of the public header."
+  - id: "4.2.c.i"
+    section: "Header Files"
+    page: 30
+    enforcement: preferred
+    summary: "Prefer not to declare variables extern in headers."
+    report_level: warning
+    checks: ["extern declarations", "header globals"]
+    remediation: "Hide module state or provide access functions."
+  - id: "4.2.c.ii"
+    section: "Header Files"
+    page: 30
+    enforcement: mandatory
+    summary: "Do not allocate storage for variables in headers."
+    report_level: violation
+    checks: ["definitions in headers", "header storage"]
+    remediation: "Move definitions into one source file."
+  - id: "4.2.d"
+    section: "Header Files"
+    page: 30
+    enforcement: mandatory
+    summary: "Do not include private headers from public headers."
+    report_level: violation
+    checks: ["public header includes", "private header classification"]
+    remediation: "Remove the private dependency or publish a supported public dependency."
+  - id: "4.3.a"
+    section: "Source Files"
+    page: 31
+    enforcement: mandatory
+    summary: "Keep each source file focused on one entity or responsibility."
+    report_level: violation
+    checks: ["module responsibility", "unrelated behaviors"]
+    remediation: "Split unrelated entities into separate modules."
+  - id: "4.3.b"
+    section: "Source Files"
+    page: 31
+    enforcement: mandatory
+    summary: "Order source sections from comments and includes through definitions, private declarations, public bodies, and private bodies."
+    report_level: violation
+    checks: ["section order", "function visibility order"]
+    remediation: "Reorganize the source file into the standard sections."
+  - id: "4.3.c"
+    section: "Source Files"
+    page: 31
+    enforcement: mandatory
+    summary: "Include the same-root header from each source file."
+    report_level: violation
+    checks: ["own header include", "prototype/type consistency"]
+    remediation: "Add the matching header include."
+  - id: "4.3.d"
+    section: "Source Files"
+    page: 31
+    enforcement: mandatory
+    summary: "Do not use absolute paths in include names."
+    report_level: violation
+    checks: ["absolute include paths"]
+    remediation: "Replace absolute include names with project-relative names."
+  - id: "4.3.e"
+    section: "Source Files"
+    page: 31
+    enforcement: mandatory
+    summary: "Remove unused include files."
+    report_level: violation
+    checks: ["include usage", "symbols introduced only by include"]
+    remediation: "Delete unused includes."
+  - id: "4.3.f"
+    section: "Source Files"
+    page: 31
+    enforcement: mandatory
+    summary: "Never include another source file."
+    report_level: violation
+    checks: [".c includes", "source inclusion"]
+    remediation: "Include a header or link the module normally."
+  - id: "4.4.a"
+    section: "File Templates"
+    page: 32
+    enforcement: mandatory
+    summary: "Maintain project-level header and source file templates."
+    report_level: concern
+    checks: ["template files", "new file conformity"]
+    remediation: "Add or update the project templates."
+  - id: "5.1.a"
+    section: "Data Type Names"
+    page: 33
+    enforcement: mandatory
+    summary: "Name new data types with lowercase characters and underscores and end them in _t."
+    report_level: violation
+    checks: ["typedef names", "enum names", "struct names", "union names"]
+    remediation: "Rename the data type."
+  - id: "5.1.b"
+    section: "Data Type Names"
+    page: 33
+    enforcement: mandatory
+    summary: "Name all new structures, unions, and enumerations through typedef."
+    report_level: violation
+    checks: ["untagged struct declarations", "tag-only types"]
+    remediation: "Add a typedef name for the aggregate."
+  - id: "5.1.c"
+    section: "Data Type Names"
+    page: 33
+    enforcement: mandatory
+    summary: "Prefix public data types with their module name and underscore."
+    report_level: violation
+    checks: ["public typedef names", "module prefix"]
+    remediation: "Rename the public type with the module prefix."
+  - id: "5.2.a"
+    section: "Fixed-Width Integers"
+    page: 34
+    enforcement: mandatory
+    summary: "Use fixed-width types whenever exact integer width matters."
+    report_level: violation
+    checks: ["char, short, int, long, long long usage", "fixed-width table"]
+    remediation: "Replace implementation-defined widths with int8_t through int64_t or uint8_t through uint64_t."
+  - id: "5.2.b"
+    section: "Fixed-Width Integers"
+    page: 34
+    enforcement: mandatory
+    summary: "Do not use short or long."
+    report_level: violation
+    checks: ["short keyword", "long keyword"]
+    remediation: "Use an exact-width or appropriate project type."
+  - id: "5.2.c"
+    section: "Fixed-Width Integers"
+    page: 34
+    enforcement: mandatory
+    summary: "Use char only for strings and character operations."
+    report_level: violation
+    checks: ["char integer arithmetic", "char numeric storage"]
+    remediation: "Use uint8_t or int8_t for numeric bytes."
+  - id: "5.3.a"
+    section: "Signed and Unsigned Integers"
+    page: 35
+    enforcement: mandatory
+    summary: "Do not place bit-fields in signed integer types."
+    report_level: violation
+    checks: ["signed bit-fields"]
+    remediation: "Use unsigned integer types for bit-fields."
+  - id: "5.3.b"
+    section: "Signed and Unsigned Integers"
+    page: 35
+    enforcement: mandatory
+    summary: "Do not apply bitwise operators to signed integer data."
+    report_level: violation
+    checks: ["signed operands", "& | ~ ^ << >>"]
+    remediation: "Convert or isolate unsigned bit data."
+  - id: "5.3.c"
+    section: "Signed and Unsigned Integers"
+    page: 35
+    enforcement: mandatory
+    summary: "Do not combine signed and unsigned integers in comparisons or expressions; mark unsigned decimal constants with u."
+    report_level: violation
+    checks: ["signed/unsigned comparisons", "mixed expressions", "unsigned constants"]
+    remediation: "Use matching types and explicit checked conversions."
+  - id: "5.4.a"
+    section: "Floating Point"
+    page: 36
+    enforcement: preferred
+    summary: "Avoid floating-point constants and variables where fixed-point or other representations suffice."
+    report_level: warning
+    checks: ["floating-point declarations", "floating constants", "fixed-point alternatives"]
+    remediation: "Replace the calculation with fixed-point or explain why floating point is required."
+  - id: "5.4.b.i"
+    section: "Floating Point"
+    page: 36
+    enforcement: mandatory
+    summary: "Use float32_t, float64_t, or float128_t when floating point is necessary."
+    report_level: violation
+    checks: ["float declarations", "double declarations"]
+    remediation: "Use the fixed-width floating type appropriate to the calculation."
+  - id: "5.4.b.ii"
+    section: "Floating Point"
+    page: 36
+    enforcement: mandatory
+    summary: "Append f to every single-precision floating constant."
+    report_level: violation
+    checks: ["single precision constants"]
+    remediation: "Add the f suffix."
+  - id: "5.4.b.iii"
+    section: "Floating Point"
+    page: 36
+    enforcement: mandatory
+    summary: "Verify compiler double-precision support whenever the result depends on it."
+    report_level: concern
+    checks: ["DBL_DIG checks", "target compiler support", "build configuration"]
+    remediation: "Add a compile-time precision check."
+  - id: "5.4.b.iv"
+    section: "Floating Point"
+    page: 36
+    enforcement: mandatory
+    summary: "Never test floating-point values for direct equality or inequality."
+    report_level: violation
+    checks: ["floating ==", "floating !=", "epsilon or tolerance"]
+    remediation: "Use an appropriate tolerance or domain test."
+  - id: "5.4.b.v"
+    section: "Floating Point"
+    page: 36
+    enforcement: mandatory
+    summary: "Check prior floating calculations with isfinite before trusting the result."
+    report_level: violation
+    checks: ["isfinite calls", "INFINITY", "NAN"]
+    remediation: "Validate the result with isfinite."
+  - id: "5.5.a"
+    section: "Structures and Unions"
+    page: 37
+    enforcement: mandatory
+    summary: "Prevent padding in structures and unions used across hardware, buses, or processors."
+    report_level: violation
+    checks: ["wire or register layout", "sizeof checks", "packing directives"]
+    remediation: "Use a portable layout and compile-time size checks."
+  - id: "5.5.b"
+    section: "Structures and Unions"
+    page: 37
+    enforcement: mandatory
+    summary: "Prevent the compiler from changing intended bit-field order."
+    report_level: violation
+    checks: ["bit-field layout", "endian assumptions", "compile-time layout checks"]
+    remediation: "Document or control the layout and validate it at compile time."
+  - id: "5.6.a"
+    section: "Booleans"
+    page: 39
+    enforcement: mandatory
+    summary: "Declare Boolean variables as bool."
+    report_level: violation
+    checks: ["bool declarations", "stdbool.h"]
+    remediation: "Use bool and include stdbool.h."
+  - id: "5.6.b"
+    section: "Booleans"
+    page: 39
+    enforcement: mandatory
+    summary: "Convert non-Booleans to bool with relational operations, not casts."
+    report_level: violation
+    checks: ["Boolean casts", "0/nonzero conversions"]
+    remediation: "Use an explicit relational expression."
+  - id: "6.1.a"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Do not use C or C++ keywords or known language-extension keywords as procedure names."
+    report_level: violation
+    checks: ["procedure names", "reserved names"]
+    remediation: "Rename the procedure."
+  - id: "6.1.b"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Do not give procedures names that overlap C standard library functions."
+    report_level: violation
+    checks: ["standard library name overlap"]
+    remediation: "Rename the procedure."
+  - id: "6.1.c"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Do not begin procedure names with an underscore."
+    report_level: violation
+    checks: ["leading underscore"]
+    remediation: "Rename the procedure."
+  - id: "6.1.d"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Limit procedure names to 31 characters."
+    report_level: violation
+    checks: ["procedure name length"]
+    remediation: "Shorten the procedure name."
+  - id: "6.1.e"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Do not use uppercase letters in function names."
+    report_level: violation
+    checks: ["uppercase function names"]
+    remediation: "Lowercase the function name."
+  - id: "6.1.f"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Do not use lowercase letters in macro names."
+    report_level: violation
+    checks: ["macro names"]
+    remediation: "Uppercase the macro name."
+  - id: "6.1.g"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Separate words in procedure names with underscores."
+    report_level: violation
+    checks: ["procedure word separators"]
+    remediation: "Use underscore-separated words."
+  - id: "6.1.h"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Make procedure names describe their purpose, preferably with noun-verb order or a question."
+    report_level: violation
+    checks: ["function purpose", "verb or question form"]
+    remediation: "Rename the function descriptively."
+  - id: "6.1.i"
+    section: "Procedure Names"
+    page: 40
+    enforcement: mandatory
+    summary: "Prefix public function names with the module name and underscore."
+    report_level: violation
+    checks: ["public function name", "module prefix"]
+    remediation: "Rename or relocate the public function."
+  - id: "6.2.a"
+    section: "Functions"
+    page: 42
+    enforcement: project-customizable
+    summary: "Limit each function to one printed page or the project quantity, normally 100 lines."
+    report_level: violation
+    checks: ["function line count", "project limit"]
+    remediation: "Split a large function or confirm an approved quantity."
+  - id: "6.2.b"
+    section: "Functions"
+    page: 42
+    enforcement: preferred
+    summary: "Start functions near the top of a printed page when practical."
+    report_level: warning
+    checks: ["function page placement", "form feeds"]
+    remediation: "Reorganize or separate small functions."
+  - id: "6.2.c"
+    section: "Functions"
+    page: 42
+    enforcement: preferred
+    summary: "Prefer one exit point through a return at the bottom."
+    report_level: warning
+    checks: ["multiple return statements", "cleanup structure"]
+    remediation: "Use a single result variable or document why multiple exits improve clarity."
+  - id: "6.2.d"
+    section: "Functions"
+    page: 42
+    enforcement: mandatory
+    summary: "Declare every public function in the module header."
+    report_level: violation
+    checks: ["public prototype", "header declaration"]
+    remediation: "Add the public prototype."
+  - id: "6.2.e"
+    section: "Functions"
+    page: 42
+    enforcement: mandatory
+    summary: "Declare every private function static."
+    report_level: violation
+    checks: ["private function linkage"]
+    remediation: "Add static."
+  - id: "6.2.f"
+    section: "Functions"
+    page: 42
+    enforcement: mandatory
+    summary: "Explicitly declare and meaningfully name every parameter."
+    report_level: violation
+    checks: ["unnamed parameters", "K&R declarations", "parameter names"]
+    remediation: "Add explicit declarations and descriptive names."
+  - id: "6.3.a"
+    section: "Function-like Macros"
+    page: 44
+    enforcement: mandatory
+    summary: "Do not use parameterized macros when a function can provide the behavior."
+    report_level: violation
+    checks: ["function-like macros", "equivalent functions"]
+    remediation: "Replace the macro with a function or inline function."
+  - id: "6.3.b.i"
+    section: "Function-like Macros"
+    page: 44
+    enforcement: mandatory
+    summary: "Surround an entire required macro body with parentheses."
+    report_level: violation
+    checks: ["macro body parentheses"]
+    remediation: "Wrap the macro body."
+  - id: "6.3.b.ii"
+    section: "Function-like Macros"
+    page: 44
+    enforcement: mandatory
+    summary: "Surround every use of a macro parameter with parentheses."
+    report_level: violation
+    checks: ["parameter expansion parentheses"]
+    remediation: "Wrap every parameter use."
+  - id: "6.3.b.iii"
+    section: "Function-like Macros"
+    page: 44
+    enforcement: mandatory
+    summary: "Use each macro parameter no more than once."
+    report_level: violation
+    checks: ["parameter reference count", "side-effect expressions"]
+    remediation: "Reduce parameter uses or replace the macro."
+  - id: "6.3.b.iv"
+    section: "Function-like Macros"
+    page: 44
+    enforcement: mandatory
+    summary: "Never include control transfer such as return in a function-like macro."
+    report_level: violation
+    checks: ["return in macro", "goto in macro"]
+    remediation: "Replace the macro with a function."
+  - id: "6.4.a"
+    section: "Threads"
+    page: 45
+    enforcement: mandatory
+    summary: "End thread, task, or process function names with _thread, _task, or _process."
+    report_level: violation
+    checks: ["execution function names", "infinite-loop entry points"]
+    remediation: "Rename the thread entry function."
+  - id: "6.5.a"
+    section: "Interrupt Service Routines"
+    page: 46
+    enforcement: mandatory
+    summary: "Tell the compiler that ISR functions are interrupt handlers through a pragma or target keyword."
+    report_level: violation
+    checks: ["ISR declarations", "compiler ISR syntax"]
+    remediation: "Add the required compiler or target-specific ISR declaration."
+  - id: "6.5.b"
+    section: "Interrupt Service Routines"
+    page: 46
+    enforcement: mandatory
+    summary: "End ISR function names with _isr."
+    report_level: violation
+    checks: ["ISR function names"]
+    remediation: "Rename the ISR."
+  - id: "6.5.c"
+    section: "Interrupt Service Routines"
+    page: 46
+    enforcement: mandatory
+    summary: "Declare ISRs static or place them at the end of the driver module to prevent unintended calls."
+    report_level: violation
+    checks: ["ISR linkage", "ISR call sites", "module placement"]
+    remediation: "Limit ISR visibility and prevent ordinary calls."
+  - id: "6.5.d"
+    section: "Interrupt Service Routines"
+    page: 46
+    enforcement: mandatory
+    summary: "Install default ISR stubs for unexpected interrupt sources."
+    report_level: violation
+    checks: ["vector table completeness", "default handler", "unexpected interrupt sources"]
+    remediation: "Add and document a default ISR stub."
+  - id: "7.1.a"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Do not use C, C++, or known extension keywords as variable names."
+    report_level: violation
+    checks: ["reserved variable names"]
+    remediation: "Rename the variable."
+  - id: "7.1.b"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Do not overlap C standard library variable names."
+    report_level: violation
+    checks: ["errno and other library names"]
+    remediation: "Rename the variable."
+  - id: "7.1.c"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Do not begin variable names with an underscore."
+    report_level: violation
+    checks: ["leading underscore"]
+    remediation: "Rename the variable."
+  - id: "7.1.d"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Limit variable names to 31 characters."
+    report_level: violation
+    checks: ["variable name length"]
+    remediation: "Shorten the variable name."
+  - id: "7.1.e"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Use at least three characters in variable names, including loop counters."
+    report_level: violation
+    checks: ["variable name length", "loop counters"]
+    remediation: "Use a descriptive name."
+  - id: "7.1.f"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Do not use uppercase letters in variable names."
+    report_level: violation
+    checks: ["uppercase variable names"]
+    remediation: "Lowercase the variable name."
+  - id: "7.1.g"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Do not embed numeric values repeated elsewhere, such as array counts or type widths."
+    report_level: violation
+    checks: ["numeric suffixes", "array dimensions", "width names"]
+    remediation: "Remove the duplicated numeric value and use a descriptive constant or suffix."
+  - id: "7.1.h"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Separate words in variable names with underscores."
+    report_level: violation
+    checks: ["variable word separators"]
+    remediation: "Use underscore-separated words."
+  - id: "7.1.i"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Make every variable name describe its purpose."
+    report_level: violation
+    checks: ["identifier purpose"]
+    remediation: "Rename unclear variables."
+  - id: "7.1.j"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Begin global variable names with g."
+    report_level: violation
+    checks: ["file-scope variables", "g prefix"]
+    remediation: "Add the g prefix or reduce the scope."
+  - id: "7.1.k"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Begin pointer variable names with p."
+    report_level: violation
+    checks: ["pointer variables", "p prefix"]
+    remediation: "Add or correct the p prefix."
+  - id: "7.1.l"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Begin pointer-to-pointer variable names with pp."
+    report_level: violation
+    checks: ["pointer-to-pointer variables", "pp prefix"]
+    remediation: "Add or correct the pp prefix."
+  - id: "7.1.m"
+    section: "Variable Names"
+    page: 48
+    enforcement: mandatory
+    summary: "Begin Boolean integer variables with b and phrase the name as a question."
+    report_level: violation
+    checks: ["Boolean integer names", "b prefix", "question form"]
+    remediation: "Rename the variable or use bool."
+  - id: "7.1.n"
+    section: "Variable Names"
+    page: 49
+    enforcement: mandatory
+    summary: "Begin non-pointer object handle names with h."
+    report_level: violation
+    checks: ["handle variables", "h prefix"]
+    remediation: "Add or correct the h prefix."
+  - id: "7.1.o"
+    section: "Variable Names"
+    page: 49
+    enforcement: mandatory
+    summary: "Apply variable prefixes in g, p or pp, then b or h order."
+    report_level: violation
+    checks: ["combined global/pointer/Boolean/handle prefixes"]
+    remediation: "Correct the prefix order."
+  - id: "7.2.a"
+    section: "Initialization"
+    page: 50
+    enforcement: mandatory
+    summary: "Initialize all variables before use."
+    report_level: violation
+    checks: ["first read", "control-flow paths", "uninitialized variables"]
+    remediation: "Initialize on declaration or in every path before use."
+  - id: "7.2.b"
+    section: "Initialization"
+    page: 50
+    enforcement: preferred
+    summary: "Declare local variables near their first use rather than all at function start."
+    report_level: warning
+    checks: ["local declaration position"]
+    remediation: "Move declarations closer to first use."
+  - id: "7.2.c"
+    section: "Initialization"
+    page: 50
+    enforcement: mandatory
+    summary: "Group project- or file-global definitions at the top of the source file."
+    report_level: violation
+    checks: ["global definition placement"]
+    remediation: "Move global definitions into the file-level declaration block."
+  - id: "7.2.d"
+    section: "Initialization"
+    page: 50
+    enforcement: mandatory
+    summary: "Initialize pointers without an address to NULL."
+    report_level: violation
+    checks: ["uninitialized pointers", "NULL"]
+    remediation: "Initialize the pointer to NULL."
+  - id: "8.1.a"
+    section: "Variable Declarations"
+    page: 51
+    enforcement: mandatory
+    summary: "Do not use comma-separated variable declarations."
+    report_level: violation
+    checks: ["comma operator in declarations"]
+    remediation: "Use one declaration per line."
+  - id: "8.2.a"
+    section: "Conditional Statements"
+    page: 52
+    enforcement: preferred
+    summary: "Place the shortest if or else-if clause first."
+    report_level: warning
+    checks: ["clause line count", "decision path"]
+    remediation: "Reorder clauses only when semantics permit."
+  - id: "8.2.b"
+    section: "Conditional Statements"
+    page: 52
+    enforcement: mandatory
+    summary: "Limit nested if-else depth to two levels; use functions or switch statements to reduce complexity."
+    report_level: violation
+    checks: ["nested if depth"]
+    remediation: "Extract nested logic or use a switch or state representation."
+  - id: "8.2.c"
+    section: "Conditional Statements"
+    page: 52
+    enforcement: mandatory
+    summary: "Do not assign values inside if or else-if tests."
+    report_level: violation
+    checks: ["assignment expressions in conditions"]
+    remediation: "Perform the assignment outside the condition."
+  - id: "8.2.d"
+    section: "Conditional Statements"
+    page: 52
+    enforcement: mandatory
+    summary: "End an if chain that contains else-if with else."
+    report_level: violation
+    checks: ["else-if chains", "terminal else"]
+    remediation: "Add a terminal else."
+  - id: "8.3.a"
+    section: "Switch Statements"
+    page: 53
+    enforcement: mandatory
+    summary: "Indent each break to align with its case label."
+    report_level: violation
+    checks: ["case-break alignment"]
+    remediation: "Realign break statements."
+  - id: "8.3.b"
+    section: "Switch Statements"
+    page: 53
+    enforcement: mandatory
+    summary: "Include a default block in every switch."
+    report_level: violation
+    checks: ["default case"]
+    remediation: "Add a default block."
+  - id: "8.3.c"
+    section: "Switch Statements"
+    page: 53
+    enforcement: mandatory
+    summary: "Comment every intentional fall-through clearly."
+    report_level: violation
+    checks: ["adjacent switch cases", "fall-through comments"]
+    remediation: "Add a precise fall-through comment or separate the cases."
+  - id: "8.4.a"
+    section: "Loops"
+    page: 54
+    enforcement: mandatory
+    summary: "Do not use magic numbers as loop initial values or endpoint tests."
+    report_level: violation
+    checks: ["while conditions", "do-while conditions", "for endpoints"]
+    remediation: "Use named constants or data-derived limits."
+  - id: "8.4.b"
+    section: "Loops"
+    page: 54
+    enforcement: mandatory
+    summary: "Do not assign loop state in a controlling expression except loop-counter initialization and change in for."
+    report_level: violation
+    checks: ["loop control assignments"]
+    remediation: "Move assignments outside the loop control expression."
+  - id: "8.4.c"
+    section: "Loops"
+    page: 54
+    enforcement: mandatory
+    summary: "Implement infinite loops with for (;;)."
+    report_level: violation
+    checks: ["infinite-loop syntax"]
+    remediation: "Use for (;;)."
+  - id: "8.4.d"
+    section: "Loops"
+    page: 54
+    enforcement: mandatory
+    summary: "Comment every empty loop body inside braces to explain its wait."
+    report_level: violation
+    checks: ["empty loop body", "wait explanation"]
+    remediation: "Add a brace-enclosed explanatory comment."
+  - id: "8.5.a"
+    section: "Jumps"
+    page: 55
+    enforcement: mandatory
+    summary: "Restrict goto according to the keyword avoidance rule."
+    report_level: violation
+    checks: ["goto statements", "target labels"]
+    remediation: "Replace or document the jump."
+  - id: "8.5.b"
+    section: "Jumps"
+    page: 55
+    enforcement: mandatory
+    summary: "Do not use abort, exit, setjmp, or longjmp."
+    report_level: violation
+    checks: ["abort calls", "exit calls", "setjmp calls", "longjmp calls"]
+    remediation: "Replace the jump or process exit with ordinary control flow."
+  - id: "8.6.a"
+    section: "Equivalence Tests"
+    page: 56
+    enforcement: mandatory
+    summary: "Place a constant on the left side of equality tests with variables."
+    report_level: violation
+    checks: ["variable == constant", "NULL comparisons"]
+    remediation: "Reverse the equality operands."
