@@ -232,6 +232,8 @@ Current subject areas:
 - `cpp-skills/` — C++ development across hosted, Linux, embedded, and
   application work (66 skills; see `cpp-skills/taxonomy.csv`; inventory in
   `docs/cpp_agent_skills.md`)
+- `dotnet-skills/` — C# and .NET development (16 skills; see
+  `dotnet-skills/taxonomy.csv` and `docs/dotnet-skills-blueprint.md`)
 
 ## Conventions
 
