@@ -1,6 +1,6 @@
 ---
 name: c-code-coverage
-description: Use when measuring and enforcing coverage. Covers gcov and lcov setup, line versus branch versus decision coverage, exclusions and generated code, thresholds and trend tracking, coverage in CI, reading what coverage does not prove. Not for the test design itself (see c-unit-testing), pipeline plumbing (see c-ci-cd), fuzz corpora (see c-fuzz-testing).
+description: Use when measuring and enforcing coverage. Covers gcov and lcov setup, line versus branch versus decision coverage, exclusions and generated code, thresholds and trend tracking, coverage in CI, reading what coverage does not prove. Not for the test design itself (see c-unit-testing, c-safety-test-design), pipeline plumbing (see c-ci-cd), fuzz corpora (see c-fuzz-testing).
 ---
 
 # Code Coverage

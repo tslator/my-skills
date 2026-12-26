@@ -1,6 +1,6 @@
 ---
 name: c-functional-safety
-description: Use when developing to a safety standard. Covers IEC 61508, ISO 26262, and DO-178C workflow expectations, requirement-to-test traceability, tool qualification and compiler choice records, freedom from interference, review and verification evidence, deviation handling with coding standards. Not for the coding-rule mechanics (see c-coding-standards), general testing (see c-unit-testing).
+description: Use when developing to a safety standard. Covers IEC 61508, ISO 26262, and DO-178C workflow expectations, requirement-to-test traceability, tool qualification and compiler choice records, freedom from interference, review and verification evidence, deviation handling with coding standards. Not for the coding-rule mechanics (see c-coding-standards), general testing (see c-unit-testing), MC/DC and boundary test-case design (see c-safety-test-design).
 ---
 
 # Functional Safety

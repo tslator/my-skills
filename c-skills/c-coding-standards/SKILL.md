@@ -1,6 +1,6 @@
 ---
 name: c-coding-standards
-description: Use when applying MISRA C, CERT C, or a project rule set. Covers rule selection and tool support, deviation and waiver records, enforcement in CI, mapping rules to findings, auditing compliance claims. Not for the underlying undefined-behavior rules (see c-undefined-behavior-and-portability), analyzer configuration (see c-static-analysis), safety-process artifacts (see c-functional-safety).
+description: Use when applying MISRA C, CERT C, or a project rule set. Covers rule selection and tool support, deviation and waiver records, enforcement in CI, mapping rules to findings, auditing compliance claims. Not for the underlying undefined-behavior rules (see c-undefined-behavior-and-portability), analyzer configuration (see c-static-analysis), safety-process artifacts (see c-functional-safety), per-rule MISRA C audits and compliant-by-construction coding (see c-code-review-misra).
 ---
 
 # Coding Standards

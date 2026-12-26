@@ -1,6 +1,6 @@
 ---
 name: c-embedded-testing
-description: Use when testing firmware that normally runs on hardware. Covers host-buildable code split and mocked HAL, unit tests on the host, simulators with QEMU and Renode, hardware-in-the-loop rigs and flashing automation, on-target test harnesses and logging, fault injection and power-cycle cycling. Not for host-only unit test design (see c-unit-testing), generic integration architecture (see c-integration-testing), JTAG debugging workflow (see c-embedded-debugging).
+description: Use when testing firmware that normally runs on hardware. Covers host-buildable code split and mocked HAL, unit tests on the host, simulators with QEMU and Renode, hardware-in-the-loop rigs and flashing automation, on-target test harnesses and logging, fault injection and power-cycle cycling. Not for host-only unit test design (see c-unit-testing), generic integration architecture (see c-integration-testing), JTAG debugging workflow (see c-embedded-debugging), safety test-case design (see c-safety-test-design).
 ---
 
 # Embedded Testing

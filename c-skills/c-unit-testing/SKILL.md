@@ -1,6 +1,6 @@
 ---
 name: c-unit-testing
-description: Use when testing C functions and modules in isolation. Covers framework selection among Unity, Check, CMocka, and Criterion, test file layout, assertions and fixtures, parameterized and property-style cases, wiring tests into the build and CTest. Not for test doubles (see c-mocking-and-test-doubles), cross-component tests (see c-integration-testing), coverage policy (see c-code-coverage).
+description: Use when testing C functions and modules in isolation. Covers framework selection among Unity, Check, CMocka, and Criterion, test file layout, assertions and fixtures, parameterized and property-style cases, wiring tests into the build and CTest. Not for test doubles (see c-mocking-and-test-doubles), cross-component tests (see c-integration-testing), coverage policy (see c-code-coverage), safety-grade MC/DC and boundary test design (see c-safety-test-design).
 ---
 
 # Unit Testing

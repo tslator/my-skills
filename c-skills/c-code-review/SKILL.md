@@ -1,6 +1,6 @@
 ---
 name: c-code-review
-description: Use when reviewing a C diff for defects. Covers ownership and lifetime review, bounds and index checks, error-path and cleanup completeness, concurrency assumptions, API and ABI break detection, test adequacy, comment and commit-message expectations. Not for automated analyzer configuration (see c-static-analysis), formal rule programs and waivers (see c-coding-standards), style-only questions (see c-formatting-and-linting).
+description: Use when reviewing a C diff for defects. Covers ownership and lifetime review, bounds and index checks, error-path and cleanup completeness, concurrency assumptions, API and ABI break detection, test adequacy, comment and commit-message expectations. Not for automated analyzer configuration (see c-static-analysis), formal rule programs and waivers (see c-coding-standards), style-only questions (see c-formatting-and-linting), per-rule MISRA C audits (see c-code-review-misra).
 ---
 
 # Code Review

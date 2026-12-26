@@ -1,6 +1,6 @@
 ---
 name: c-legacy-c-modernization
-description: Use when changing old C code safely. Covers characterization tests, seam identification, incremental extraction, K&R and pre-standard constructs, globals inventory, risky idioms, safe deletion of dead code, standards uplift planning. Not for C++ interop boundaries (see c-language-interop), style-only cleanup (see c-formatting-and-linting), rule compliance programs (see c-coding-standards).
+description: Use when changing old C code safely. Covers seam identification, incremental extraction, K&R and pre-standard constructs, globals inventory, risky idioms, safe deletion of dead code, standards uplift planning. Not for C++ interop boundaries (see c-language-interop), style-only cleanup (see c-formatting-and-linting), rule compliance programs (see c-coding-standards), characterization test design (see c-legacy-test-modernization).
 ---
 
 # Legacy C Modernization
@@ -14,7 +14,7 @@ Out (see other skills): the UB rules themselves → c-undefined-behavior-and-por
 ## Workflow
 1. **Step 0 — build on a modern toolchain first.** Pin the oldest standard the code actually targets (`-std=c99 -Wpedantic` for most 1990s code), not the newest; record the `-Wall -Wextra -Wpedantic` baseline and apply `-Werror` to new and touched code only.
 2. **Triage the toolchain drift** (table below): modern gcc defaults to a recent `-std=`, so old constructs that used to compile now error — fix the constructs.
-3. **Characterise before rewriting** (tooling below): uncovered legacy code is not refactored, it is wrapped with tests first (see c-unit-testing, c-code-coverage).
+3. **Characterise before rewriting** (tooling below): uncovered legacy code is not refactored, it is wrapped with tests first (test design: see c-legacy-test-modernization; tooling: c-unit-testing, c-code-coverage).
 4. **Migrate mechanically**, one commit per tool: coccinelle, then safe clang-tidy checks, then clang-format alone as a blame-ignorable reformat commit.
 5. **Run the legacy-defect sweep** (table below): one commit per defect class, each carrying the flag or grep that proves the class is empty.
 6. **Respect the compatibility constraints** (table below) before touching any interface.
