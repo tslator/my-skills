@@ -1,6 +1,6 @@
 ---
 name: fleet-orchestrator
-description: "Use when the user explicitly asks to orchestrate a fleet of coding agents, delegate work to worker agents, or run a beads-driven agent fleet. Drives Herdr panes and Beads issues: decompose work into bd issues, spawn and dispatch workers, monitor progress, integrate and close results. Requires HERDR_ENV=1 and a beads (bd) project. Do not trigger merely because a task could benefit from parallel work."
+description: "Use when the user explicitly asks to orchestrate a fleet of coding agents, delegate work to worker agents, or run a beads-driven agent fleet. Drives user-chosen Herdr worker placement (sibling panes, one batch tab, or a tab per bead) and Beads issues: decompose work into bd issues, spawn and dispatch workers, monitor progress, integrate and close results. Requires HERDR_ENV=1 and a beads (bd) project. Do not trigger merely because a task could benefit from parallel work."
 disable-model-invocation: true
 metadata:
   opencode/autoinvoke: false
@@ -17,7 +17,7 @@ You are the orchestrator: you plan, delegate, and integrate. You do **not** impl
 In: batch planning, worker spawn/dispatch/monitor/integrate, beads issue lifecycle for the fleet.
 Out (tool-owned, fetched at runtime — never vendored):
 
-- Herdr pane/agent command syntax, IDs, layout, and safety rules → the herdr skill; if it is not already in your context, run `herdr --skill` and treat that output as the authority.
+- Herdr pane/tab/agent command syntax, IDs, layout, and safety rules → the herdr skill; if it is not already in your context, run `herdr --skill` and treat that output as the authority.
 - Beads command semantics and the session-close protocol → `bd prime` (SSOT for the current beads workflow rules).
 - Serial single-agent gated bead processing → `fleet-bead-pilot`.
 
@@ -60,7 +60,7 @@ bd stats
 
 ### 2. Spawn workers
 
-For each issue, create a sibling pane and start a worker using the herdr skill's pane and agent commands and layout rules (preserve cwd, do not steal focus). Record the pane and agent identities the herdr skill returns. Wait for `idle` before prompting.
+Choose worker placement once per batch with the `question` tool — `sibling` (default: panes in your tab), `batch-tab` (one new tab, one pane per worker), or `tab-per-bead` (one named tab per worker). Skip the question when the user already stated a preference. Then spawn each worker with the per-mode flow in `references/placement.md`, using the herdr skill's pane/tab/agent commands and layout rules (preserve cwd, do not steal focus). Record the pane, agent, and (in tab modes) tab identities the herdr skill returns. Wait for `idle` before prompting.
 
 A fresh opencode worker inherits `default_agent`, which may be Plan (read-only), and its session is created only on the first message. Per worker, before dispatch: note the newest `created` timestamp from `opencode api get /api/session`, send a warm-up prompt ("Reply with exactly: OK") and wait for `idle`; the worker's session is then the newest one after that watermark. Switch with `opencode api post /api/session/<id>/agent -d '{"agent":"build"}'` and verify via `opencode api get /api/session/<id>`. Start → warm-up → switch → verify one worker at a time so session matching stays unambiguous.
 
@@ -105,7 +105,7 @@ after recording the state. Re-scope, add a dependency, or escalate as appropriat
 
 ### 6. Wind down
 
-- Close only panes/agents you created; leave the user's layout untouched.
+- Close only tabs/panes/agents you created; leave the user's layout untouched. Per `references/placement.md`: close worker agents and panes first, then the fleet tab (`batch-tab`) or each finished worker tab (`tab-per-bead`, labelled with its outcome first).
 - Run the beads session-close protocol from `bd prime`: close completed issues, run quality gates, `git status`, and hand off — commit/push only with explicit authority.
 - File follow-up `bd create` issues for anything discovered but not done.
 - Close each pane/agent only after its bead outcome, claim state, and workspace
@@ -135,10 +135,11 @@ work if the earlier issue itself remains complete.
 - Do not implement in the orchestrator pane while workers are active; if you must fix something small yourself, create and claim an issue for it first.
 - Do not close workspaces, tabs, panes, or sessions you did not create unless the user explicitly asks.
 - Escalate every agent approval/question dialog to the user; never auto-answer.
-- Keep the user's focus: `--no-focus` for all spawned panes unless they asked otherwise.
+- Keep the user's focus: `--no-focus` for all spawned panes and tabs unless they asked otherwise.
+- Create tabs only in a user-chosen tab mode (`batch-tab` or `tab-per-bead`); `sibling` is the default topology.
 
 ## Done when
 
 - Every issue in the batch is either closed after independent verification or left open with its claim and workspace state recorded.
-- Every spawned pane or agent is closed, or is reported to the user as intentionally left running.
+- Every spawned tab, pane, or agent is closed, or is reported to the user as intentionally left running.
 - The beads session-close protocol has been run and the handoff lists changed files, validation, and any blocked step.

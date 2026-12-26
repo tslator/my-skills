@@ -14,7 +14,7 @@ In: serial one-bead-at-a-time loop with explicit approval gates; spawn/dispatch/
 Out (see other skills):
 
 - Multi-worker fleets, parallel batches, fleet monitoring → `fleet-orchestrator`.
-- Herdr pane/agent command syntax, IDs, layout, and safety rules → the herdr skill; if it is not already in your context, run `herdr --skill` and treat that output as the authority.
+- Herdr pane/tab/agent command syntax, IDs, layout, and safety rules → the herdr skill; if it is not already in your context, run `herdr --skill` and treat that output as the authority.
 - Beads command semantics and the session-close protocol → `bd prime` (tool-owned, fetched at runtime — never vendored).
 
 ## Preconditions
@@ -56,7 +56,7 @@ Non-zero exit means someone else claimed it — re-run `bd ready`, pick again. T
 **GATE 1** — ask with the Gate 1 template. Affirmative → step 2. Feedback → adjust approach, re-present, re-gate. Rejection of the pick → `bd unclaim <id>`, back to top of step 1.
 
 ### 2. Dispatch & monitor worker
-Spawn the worker using the herdr skill's pane and agent commands (it owns the exact syntax; parse pane/agent IDs from its JSON responses).
+Spawn the worker with the per-mode flow in `references/placement.md`, using the herdr skill's pane/tab/agent commands (it owns the exact syntax; parse pane/agent/tab IDs from its JSON responses). Choose placement once per session with the `question` tool — `sibling` (default: a pane in your tab) or `tab-per-bead` (a new tab labelled with the bead); skip the question if the user already stated a preference.
 
 A fresh opencode worker inherits `default_agent`, which may be Plan (read-only), and its session is created only on the first message. Force Build before dispatch: note the newest `created` timestamp from `opencode api get /api/session`, send a warm-up prompt ("Reply with exactly: OK") and wait for `idle`; the worker's session is then the newest one after that watermark. Switch and verify:
 
@@ -90,7 +90,7 @@ Rejection → revise, then re-gate 2 and 3.
    worker available for repair; report it and re-enter revision.
 2. After verification and any required commit success, run `bd close <id>` once.
    Close failure preserves bead/claim/workspace and is reported, not completion.
-3. Stop only `bead-worker` and its pane; inspect ready work after the loop gate.
+3. Stop only `bead-worker` and its pane; in `tab-per-bead` mode rename its tab to the outcome (`✅`/`⛔ <id>`) first, then close the tab. Inspect ready work after the loop gate.
 
 ## Gate mechanics (hard rules)
 - Every gate is an explicit `question` tool call; never treat silence, an unrelated answer, or your own summary as approval.
@@ -109,11 +109,11 @@ Rejection → revise, then re-gate 2 and 3.
 - Never implement in the pilot pane while the worker is active; the pilot edits nothing except through verification commands.
 - Never push. Never commit files unrelated to the current bead. Never amend or squash earlier commits without a separate explicit request.
 - Escalate every worker approval/question dialog to the user; never auto-answer.
-- Close only the worker pane/agent you created; keep `--no-focus` so the user's focus is untouched.
+- Close only the worker tab/pane/agent you created; keep `--no-focus` so the user's focus is untouched. Create tabs only in a user-chosen `tab-per-bead` mode; `sibling` is the default.
 - Do not create new beads mid-loop unless the user asks or a discovered follow-up needs tracking; file it with `bd create` and mention it — do not silently expand scope. Keep each gate's presentation self-contained: the user should be able to decide without reading the code.
 
 ## Done when
-- The loop has exited on one of the three exit conditions and no worker agent or pane remains open.
+- The loop has exited on one of the three exit conditions and no worker tab, pane, or agent remains open.
 - Every touched bead is closed once or open with explicit claim/workspace state;
   commit-enabled beads close only after a successful verified conventional commit.
 - `git status` matches the declared mode: commit-enabled beads have clean owned
