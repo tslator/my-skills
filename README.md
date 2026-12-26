@@ -253,6 +253,16 @@ formula, cross-references by slug, 60–120 line limit) are defined in
 
 ## Validation
 
+To run the test suite, install its dependencies in a virtual environment:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-test.txt
+.venv/bin/python -m unittest discover -s scripts/tests -v
+```
+
+The skill validator does not require these test dependencies:
+
 ```bash
 python3 scripts/check_skills.py
 ```
