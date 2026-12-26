@@ -56,8 +56,8 @@ locally modified skill by replacing its entire directory, including extra
 files; unrelated skills are not adopted. Project and global copies have
 separate lockfiles. Draft skills are installed with a warning;
 the OpenCode gate policies do not apply to Copilot. The fleet skills are
-manual-invocation only in Copilot (`/fleet-bead-pilot` or
-`/fleet-orchestrator`) and require their documented OpenCode/Herdr environment.
+manual-invocation only in Copilot (`/fleet-bead-pilot`,
+`/fleet-orchestrator`, or `/fleet-review-trio`) and require their documented OpenCode/Herdr environment.
 
 ### Zero-copy install (`enable` / `disable`)
 
@@ -220,7 +220,7 @@ Current subject areas:
 - `web-skills/` — web and hypermedia UI development (12 skills,
   see `web-skills/taxonomy.csv`; plan in `docs/web-skills-plan.md`)
 - `fleet-skills/` — driving fleets of worker agents with Herdr and Beads
-  (2 skills; see `fleet-skills/taxonomy.csv`; plan in
+  (3 skills; see `fleet-skills/taxonomy.csv`; plan in
   `docs/fleet-skills-plan.md`)
 - `c-skills/` — C development across hosted, Linux, and embedded work (97
   skills; see `c-skills/taxonomy.csv`; plan in

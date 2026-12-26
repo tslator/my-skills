@@ -13,7 +13,7 @@ You are the pilot: you run the gate loop and delegate implementation to a single
 In: serial one-bead-at-a-time loop with explicit approval gates; spawn/dispatch/monitor/close of the single worker; commit authority scoped to this loop only.
 Out (see other skills):
 
-- Multi-worker fleets, parallel batches, fleet monitoring → `fleet-orchestrator`.
+- Multi-worker fleets, parallel batches, fleet monitoring → `fleet-orchestrator`; review-fleet loops with reviewer/resolver/admin sessions → `fleet-review-trio`.
 - Herdr pane/tab/agent command syntax, IDs, layout, and safety rules → the herdr skill; if it is not already in your context, run `herdr --skill` and treat that output as the authority.
 - Beads command semantics and the session-close protocol → `bd prime` (tool-owned, fetched at runtime — never vendored).
 
